@@ -1,17 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { api } from "../helpers/api";
+import { fetchAllPages } from "../helpers/fetchAllPages";
 import type { Food } from "../models/food.model";
 
-async function fetchFoods(): Promise<Food[] | undefined> {
-  try {
-    const response = await api.get("/foods");
-    const { foods } = response.data;
-
-    return foods;
-  } catch (error) {
-    console.error(error);
-    return undefined;
-  }
+async function fetchFoods(): Promise<Food[]> {
+  return fetchAllPages<Food>("/foods", "foods");
 }
 
 export function useFetchFoods() {

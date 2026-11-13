@@ -32,4 +32,15 @@ describe('Edit Meal item', () => {
       quantityServed: 200,
     });
   });
+
+  it('validates the final quantities on partial edits and accepts zero', async () => {
+    const item = makeMealItem({ quantityServed: 10, quantityConsumed: 5 });
+    await inMemoryMealItensRepository.create(item);
+    expect((await sut.execute({ mealItemId: item.id.toString(), quantityServed: 4 })).isLeft()).toBe(true);
+    expect(item.quantityServed).toBe(10);
+    expect((await sut.execute({ mealItemId: item.id.toString(), quantityConsumed: 0 })).isRight()).toBe(true);
+    expect(item.quantityConsumed).toBe(0);
+    expect((await sut.execute({ mealItemId: item.id.toString(), quantityServed: -1 })).isLeft()).toBe(true);
+    expect((await sut.execute({ mealItemId: item.id.toString(), quantityServed: 1.001 })).isLeft()).toBe(true);
+  });
 });

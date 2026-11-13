@@ -1,7 +1,8 @@
 import z from "zod";
 import { useZodForm } from "../hooks/useZodForm";
+import { isValidQuantity } from "../helpers/quantity";
 
-enum ReasonType {
+export enum ReasonType {
   LEFTOVER = "LEFTOVER",
   ITSPOILED = "ITSPOILED",
   ERROR_PREPARATION = "ERROR_PREPARATION",
@@ -11,7 +12,7 @@ enum ReasonType {
 export const wasteFormZodSchema = z.object({
   id: z.string().uuid().optional(),
   mealItemId: z.string().uuid(),
-  quantity: z.coerce.number().min(1, "A quantidade deve ser maior que zero!"),
+  quantity: z.coerce.number().refine(isValidQuantity, "Informe valor entre 0 e 99.999.999,99 com até duas casas decimais."),
   reason: z.nativeEnum(ReasonType),
   type: z.string().optional(),
   createdAt: z.string().optional(),

@@ -15,11 +15,11 @@ import { Roles } from '@/domain/enterprise/entities/user';
 import { UserAlreadyExistsError } from '@/domain/application/use-cases/errors/user-already-exists-error';
 import { Public } from '@/infra/auth/public';
 
-const createAccountBodySchema = z.object({
-  name: z.string(),
+export const createAccountBodySchema = z.object({
+  name: z.string().min(1).max(200).refine((value) => value.trim().length > 0),
   email: z.email(),
-  password: z.string(),
-  roles: z.enum(Roles),
+  password: z.string().min(6).max(100).refine((value) => Buffer.byteLength(value, 'utf8') <= 72),
+  roles: z.literal(Roles.EMPLOYEE).optional(),
 });
 
 type CreateAccountBodySchema = z.infer<typeof createAccountBodySchema>;
@@ -34,13 +34,13 @@ export class CreateAccountController {
   @HttpCode(201)
   @UsePipes(new ZodValidationPipe(createAccountBodySchema))
   async handle(@Body() body: CreateAccountBodySchema) {
-    const { name, email, password, roles } = body;
+    const { name, email, password } = body;
 
     const result = await this.createUser.execute({
       name,
       email,
       password,
-      roles,
+      roles: Roles.EMPLOYEE,
     });
 
     if (result.isLeft()) {

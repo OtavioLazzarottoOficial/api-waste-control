@@ -71,25 +71,17 @@ describe('Create Waste (E2E)', () => {
       ),
     });
 
-    const waste = await db.waste.create({
-      data: PrismaWasteMapper.toPrisma(
-        makeWaste({
-         mealItemId:  new UniqueEntityID(mealItem.id)
-        }),
-      ),
-    });
-
     const response = await request(app.getHttpServer())
       .post('/wastes')
       .set('Authorization', `Bearer ${accessToken}`)
-      .send(waste);
+      .send({ mealItemId: mealItem.id, quantity: 10, reason: 'LEFTOVER' });
 
 
     expect(response.statusCode).toBe(201);
 
     const wasteOnDatabase = await db.waste.findFirst({
       where: {
-        id: waste.id,
+        mealItemId: mealItem.id,
       },
     });
 

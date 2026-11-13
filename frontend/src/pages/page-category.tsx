@@ -24,7 +24,7 @@ function Category() {
   const [currentPage, setCurrentPage] = useState<number>(1);
   const itemsPerPage = 10;
 
-  const { data: categories, isLoading } = useFetchCategories();
+  const { data: categories, isLoading, isError } = useFetchCategories();
   const { mutate: deleteCategory } = useDeleteCategory();
   const { mutate, isPending: isAdding } = usePostCategory();
   const { mutate: editCategory, isPending: isEditing } = useEditCategory();
@@ -37,15 +37,11 @@ function Category() {
   } = useCategoryFormZodSchema();
 
   const handlePostCategory: SubmitHandler<CategoryModel> = (data) => {
-    mutate(data);
-    setValue("name", "");
+    mutate(data, { onSuccess: () => setValue("name", "") });
   };
 
   const handleEditCategory: SubmitHandler<CategoryModel> = (data) => {
-    editCategory({ ...data, id: editingCategoryId! });
-    setEnableEditing(false);
-    setEditingCategoryId(null);
-    setValue("name", "");
+    editCategory({ ...data, id: editingCategoryId! }, { onSuccess: () => { setEnableEditing(false); setEditingCategoryId(null); setValue("name", ""); } });
   };
 
   const handleDeleteCategory = (id: string) => {
@@ -75,6 +71,7 @@ function Category() {
     return filteredCategories.slice(startIndex, startIndex + itemsPerPage);
   }, [filteredCategories, currentPage, itemsPerPage]);
 
+  if (isError) return <div className="flex flex-col px-4 sm:px-12 lg:px-24 pt-10 sm:pt-14">Não foi possível carregar as categorias.</div>;
   return (
     <div className="flex flex-col px-4 sm:px-12 lg:px-24 pt-10 sm:pt-14">
       <h2 className="text-2xl font-bold mb-4">Categorias</h2>
@@ -193,8 +190,7 @@ function Category() {
                     type="button"
                     onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
                     disabled={currentPage === 1}
-                    color="bg-slate-800"
-                    className="!h-9 !py-1 text-sm font-semibold text-white px-4 rounded-lg cursor-pointer"
+                    className="!h-9 !py-1 text-sm font-semibold text-white px-4 rounded-lg enabled:hover:bg-orange-600"
                   >
                     Anterior
                   </Button>
@@ -205,8 +201,7 @@ function Category() {
                     type="button"
                     onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
                     disabled={currentPage === totalPages}
-                    color="bg-slate-800"
-                    className="!h-9 !py-1 text-sm font-semibold text-white px-4 rounded-lg cursor-pointer"
+                    className="!h-9 !py-1 text-sm font-semibold text-white px-4 rounded-lg enabled:hover:bg-orange-600"
                   >
                     Próximo
                   </Button>

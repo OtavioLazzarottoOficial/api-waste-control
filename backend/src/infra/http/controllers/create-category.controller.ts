@@ -3,11 +3,10 @@ import { CreateCategoryUseCase } from '@/domain/application/use-cases/create-cat
 import { Body, Controller, Post, ConflictException, BadRequestException } from '@nestjs/common';
 import z from 'zod';
 import { ZodValidationPipe } from '../pipes/zod-validation-pipe';
-import { Public } from '@/infra/auth/public';
 import { CategoryAlreadyExistsError } from '@/domain/application/use-cases/errors/category-already-exists-error';
 
 const createCategoryBodySchema = z.object({
-  name: z.string(),
+  name: z.string().min(1).max(200).refine((value) => value.trim().length > 0),
 });
 
 const bodyValidationPipe = new ZodValidationPipe(createCategoryBodySchema);
@@ -20,7 +19,6 @@ export class CreateCategoryController {
   constructor(private createCategory: CreateCategoryUseCase) {}
 
   @Post()
-  @Public()
   async handle(@Body(bodyValidationPipe) body: CreateCategoryBodySchema) {
     const { name } = body;
 

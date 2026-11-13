@@ -5,9 +5,10 @@ import type { Food } from "../models/food.model";
 export async function getFoodById(foodId: string | undefined): Promise<Food | undefined> {
   try {
     const response = await api.get(`/foods/${foodId}`);
-    return response.data;
+    return response.data.food;
   } catch (error) {
     console.error("Erro ao obter alimento:", error);
+    throw error;
   }
 }
 

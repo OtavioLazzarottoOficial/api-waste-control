@@ -3,11 +3,10 @@ import { CreateFoodUseCase } from '@/domain/application/use-cases/create-food';
 import { Body, Controller, Post, ConflictException, BadRequestException } from '@nestjs/common';
 import z from 'zod';
 import { ZodValidationPipe } from '../pipes/zod-validation-pipe';
-import { Public } from '@/infra/auth/public';
 import { FoodAlreadyExistsError } from '@/domain/application/use-cases/errors/food-already-exists-error';
 
 const createFoodBodySchema = z.object({
-  name: z.string(),
+  name: z.string().min(1).max(200).refine((value) => value.trim().length > 0),
   categoryId: z.uuid(),
 });
 
@@ -21,7 +20,6 @@ export class CreateFoodController {
   constructor(private createFood: CreateFoodUseCase) {}
 
   @Post()
-  @Public()
   async handle(@Body(bodyValidationPipe) body: CreateFoodbodySchema) {
     const { name, categoryId } = body;
 

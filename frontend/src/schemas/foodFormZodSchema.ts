@@ -3,7 +3,7 @@ import { useZodForm } from "../hooks/useZodForm";
 
 export const foodFormZodSchema = z.object({
   id: z.uuid().optional(),
-  name: z.string().min(1, "Nome do alimento é obrigatorio!"),
+  name: z.string().max(200).refine((name) => name.trim().length > 0, "Nome do alimento é obrigatório!"),
   categoryId: z.uuid("A categoria do alimento é obrigatoria!"),
   category: z
     .object({

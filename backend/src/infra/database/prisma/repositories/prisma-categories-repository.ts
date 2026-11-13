@@ -42,9 +42,7 @@ export class PrismaCategoriesRepository implements CategoriesRepository {
 
   async findManyRecent({ page }: PaginationParams): Promise<Category[]> {
     const categories = await this.prisma.category.findMany({
-      orderBy: {
-        createdAt: 'desc',
-      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: 20,
       skip: (page - 1) * 20,
     });

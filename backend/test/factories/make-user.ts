@@ -16,7 +16,7 @@ export function makeUser(
       email: faker.internet.email(),
       password: faker.internet.password(),
       roles: Roles.EMPLOYEE,
-      active: false,
+      active: true,
       ...override,
     },
     id,

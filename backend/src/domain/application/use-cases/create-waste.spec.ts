@@ -21,4 +21,8 @@ describe('Create Waste', () => {
     expect(result.isRight()).toBe(true);
     expect(inMemoryWastesRepository.items[0]).toEqual(result.value?.waste);
   });
+
+  it.each([-1, 0.001, 100000000])('rejects invalid waste quantity %s', async (quantity) => {
+    expect((await sut.execute({ mealItemId: '1', quantity, reason: ReasonType.LEFTOVER })).isLeft()).toBe(true);
+  });
 });

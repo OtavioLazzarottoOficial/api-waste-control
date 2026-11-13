@@ -41,4 +41,13 @@ describe('Authentica User', () => {
       accessToken: expect.any(String),
     });
   });
+
+  it('rejects a user awaiting activation', async () => {
+    inMemoryUsersRepository.items.push(makeUser({
+      email: 'inactive@example.com', active: false,
+      password: await fakeHasher.hash('123456'),
+    }));
+    const result = await sut.execute({ email: 'inactive@example.com', password: '123456' });
+    expect(result.isLeft()).toBe(true);
+  });
 });

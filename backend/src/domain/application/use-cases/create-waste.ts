@@ -2,7 +2,9 @@ import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { ReasonType, Waste } from '@/domain/enterprise/entities/waste';
 import { WastesRepository } from '../repositories/wastes-repository';
 import { Injectable } from '@nestjs/common';
-import { Either, right } from '@/core/either';
+import { Either, left, right } from '@/core/either';
+import { isValidQuantity } from '@/domain/enterprise/entities/quantity';
+import { InvalidQuantityError } from './errors/invalid-quantity-error';
 
 interface CreateWasteUseCaseRequest {
   mealItemId: string;
@@ -11,7 +13,7 @@ interface CreateWasteUseCaseRequest {
 }
 
 type CreateWasteUseCaseResponse = Either<
-  null,
+  InvalidQuantityError,
   {
     waste: Waste;
   }
@@ -26,6 +28,7 @@ export class CreateWasteUseCase {
     quantity,
     reason,
   }: CreateWasteUseCaseRequest): Promise<CreateWasteUseCaseResponse> {
+    if (!isValidQuantity(quantity)) return left(new InvalidQuantityError());
     const waste = Waste.create({
       quantity,
       mealItemId: new UniqueEntityID(mealItemId),

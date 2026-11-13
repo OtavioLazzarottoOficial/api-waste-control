@@ -1,14 +1,14 @@
+import { ParseUUIDPipe } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import z from 'zod';
 import { ZodValidationPipe } from '../pipes/zod-validation-pipe';
 import { EditFoodUseCase } from '@/domain/application/use-cases/edit-food';
 import { Controller, Body, Param, BadRequestException, Put, HttpCode, ConflictException, NotFoundException } from '@nestjs/common';
-import { Public } from '@/infra/auth/public';
 import { FoodAlreadyExistsError } from '@/domain/application/use-cases/errors/food-already-exists-error';
 import { ResourceNotFoundError } from '@/core/erros/errors/resource-not-found-error';
 
 const editFoodBodySchema = z.object({
-  name: z.string().optional(),
+  name: z.string().min(1).max(200).refine((value) => value.trim().length > 0).optional(),
   categoryId: z.uuid().optional(),
 });
 
@@ -23,9 +23,8 @@ export class EditFoodController {
 
   @Put()
   @HttpCode(204)
-  @Public()
   async handle(@Body(bodyValidationPipe) body: EditFoodbodySchema,
-  @Param('id') foodId: string
+  @Param('id', ParseUUIDPipe) foodId: string
 ) {
     const { name, categoryId } = body;
 

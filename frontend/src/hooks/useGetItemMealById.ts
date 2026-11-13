@@ -10,6 +10,7 @@ export async function getItemMealById(
     return  response.data.meal;
   } catch (error) {
     console.error("Erro ao obter item de refeição:", error);
+    throw error;
   }
 }
 

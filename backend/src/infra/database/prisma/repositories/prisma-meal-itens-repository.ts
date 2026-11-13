@@ -49,9 +49,7 @@ export class PrismaMealItensRepository implements MealItensRepository {
 
   async findManyRecent({ page }: PaginationParams): Promise<MealItem[]> {
     const mealItens = await this.prisma.mealItem.findMany({
-      orderBy: {
-        createdAt: 'desc',
-      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       include: {
         food: {
           include: {

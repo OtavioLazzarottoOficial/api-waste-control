@@ -7,7 +7,7 @@ import { translateError } from "../helpers/translateError";
 
 async function postWaste(data: Waste): Promise<void> {
   try {
-    await api.post("/wastes", data);
+    await api.post("/wastes/record", data);
   } catch (error) {
     console.error(error);
     throw error;
@@ -21,6 +21,8 @@ export function usePostWaste() {
     mutationFn: postWaste,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["wastes"] });
+      queryClient.invalidateQueries({ queryKey: ["meals"] });
+      queryClient.invalidateQueries({ queryKey: ["mealItems"] });
       notifySuccess("Desperdício registrado com sucesso.");
     },
     onError: (error) => {

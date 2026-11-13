@@ -1,14 +1,14 @@
+import { ParseUUIDPipe } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Body, Controller, HttpCode, Param, Put, ConflictException, NotFoundException, BadRequestException } from '@nestjs/common';
 import z from 'zod';
 import { ZodValidationPipe } from '../pipes/zod-validation-pipe';
 import { EditCategoryUseCase } from '@/domain/application/use-cases/edit-category';
-import { Public } from '@/infra/auth/public';
 import { CategoryAlreadyExistsError } from '@/domain/application/use-cases/errors/category-already-exists-error';
 import { ResourceNotFoundError } from '@/core/erros/errors/resource-not-found-error';
 
 const editCategoryBodySchema = z.object({
-  name: z.string(),
+  name: z.string().min(1).max(200).refine((value) => value.trim().length > 0),
 });
 
 const bodyValidationPipe = new ZodValidationPipe(editCategoryBodySchema);
@@ -22,10 +22,9 @@ export class EditCategoryController {
 
   @Put()
   @HttpCode(204)
-  @Public()
   async handle(
     @Body(bodyValidationPipe) body: EditCategoryBodySchema,
-    @Param('id') categoryId: string
+    @Param('id', ParseUUIDPipe) categoryId: string
   ) {
     const { name } = body;
 

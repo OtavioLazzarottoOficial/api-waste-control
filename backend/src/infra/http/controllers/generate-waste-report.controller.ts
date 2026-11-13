@@ -5,18 +5,17 @@ import {
   Get,
   Query,
   Res,
-  ForbiddenException,
 } from '@nestjs/common';
 import type { Response } from 'express';
 import z from 'zod';
 import { ZodValidationPipe } from '../pipes/zod-validation-pipe';
 import { GenerateWasteReportUseCase } from '@/domain/application/use-cases/generate-waste-report';
-import { CurrentUser } from '@/infra/auth/current-user-decorator';
-import type { UserPayload } from '@/infra/auth/jwt.strategy';
+import { RequireRoles } from '@/infra/auth/roles.guard';
+import { Roles } from '@/domain/enterprise/entities/user';
 
 const generateWasteReportQuerySchema = z.object({
-  startDate: z.coerce.date(),
-  endDate: z.coerce.date(),
+  startDate: z.iso.date().transform((date) => new Date(`${date}T00:00:00.000Z`)),
+  endDate: z.iso.date().transform((date) => new Date(`${date}T00:00:00.000Z`)),
 });
 
 type GenerateWasteReportQuerySchema = z.infer<
@@ -34,15 +33,11 @@ export class GenerateWasteReportController {
   constructor(private generateWasteReport: GenerateWasteReportUseCase) {}
 
   @Get('/report')
+  @RequireRoles(Roles.ADMIN)
   async handle(
     @Query(queryValidationPipe) query: GenerateWasteReportQuerySchema,
     @Res() res: Response,
-    @CurrentUser() user: UserPayload,
   ) {
-    if (user.role !== 'ADMIN' && user.roles !== 'ADMIN') {
-      throw new ForbiddenException('Apenas administradores podem gerar relatórios.');
-    }
-
     const { startDate, endDate } = query;
 
     const result = await this.generateWasteReport.execute({

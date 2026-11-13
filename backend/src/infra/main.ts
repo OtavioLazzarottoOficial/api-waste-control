@@ -2,11 +2,14 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { EnvService } from './env/env.service';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import * as fs from 'fs';
-import * as path from 'path';
+import { PrismaService } from './database/prisma/prisma.service';
+import { seedInitialCatalog } from './database/prisma/initial-catalog';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, { cors: true });
+  const app = await NestFactory.create(AppModule);
+  await seedInitialCatalog(app.get(PrismaService));
+  const envService = app.get(EnvService);
+  app.enableCors({ origin: envService.get('CORS_ORIGINS') ?? true });
 
   const config = new DocumentBuilder()
     .setTitle('Waste Control API')
@@ -25,13 +28,6 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, () => document);
 
-  // Write Swagger Spec JSON to root directory
-  fs.writeFileSync(
-    path.join(process.cwd(), 'swagger-spec.json'),
-    JSON.stringify(document, null, 2),
-  );
-
-  const envService = app.get(EnvService);
   const port = envService.get('PORT');
 
   await app.listen(port);

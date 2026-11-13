@@ -1,12 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { api } from "../helpers/api";
+import { fetchAllPages } from "../helpers/fetchAllPages";
 import type { Category } from "../models/category.model";
 
-async function FetchCategories(): Promise<Category[] | undefined> {
-  const response = await api.get("/categories");
-  const { categories } = response.data;
-
-  return categories;
+async function FetchCategories(): Promise<Category[]> {
+  return fetchAllPages<Category>("/categories", "categories");
 }
 
 export function useFetchCategories() {

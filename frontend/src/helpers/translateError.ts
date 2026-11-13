@@ -21,7 +21,7 @@ export function translateError(message: string): string {
 
   // Credentials are not valid
   if (message.toLowerCase().includes("credentials are not valid")) {
-    return "E-mail ou senha incorretos.";
+    return "E-mail ou senha incorretos, ou conta ainda não ativada.";
   }
 
   // Start date must be before end date

@@ -4,6 +4,8 @@ import { MealItem } from '@/domain/enterprise/entities/meal-item';
 import { Either, left, right } from '@/core/either';
 import { Injectable } from '@nestjs/common';
 import { QuantityConsumedLessThanQuantityServedError } from './errors/quantity-consumed-less-than-quantity-consumed';
+import { isValidQuantity } from '@/domain/enterprise/entities/quantity';
+import { InvalidQuantityError } from './errors/invalid-quantity-error';
 
 interface CreateMealItemUseCaseRequest {
   mealId: string;
@@ -13,7 +15,7 @@ interface CreateMealItemUseCaseRequest {
 }
 
 type CreateMealItemUseCaseResponse = Either<
-  QuantityConsumedLessThanQuantityServedError,
+  QuantityConsumedLessThanQuantityServedError | InvalidQuantityError,
   {
     mealItem: MealItem;
   }
@@ -31,6 +33,7 @@ export class CreateMealItemUseCase {
   }: CreateMealItemUseCaseRequest): Promise<CreateMealItemUseCaseResponse> {
 
 
+    if (!isValidQuantity(quantityConsumed) || !isValidQuantity(quantityServed)) return left(new InvalidQuantityError());
     if(quantityConsumed > quantityServed) {
       return left(new QuantityConsumedLessThanQuantityServedError());
     }

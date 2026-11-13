@@ -8,18 +8,20 @@ export async function getCategoryById(categoryId: string): Promise<Category | un
     try {
         
         const response = await api.get(`/categories/${categoryId}`);
-        return response.data;
+        return response.data.category;
 
     } catch (error) {
         console.error("Erro ao obter categoria:", error);
+        throw error;
     }
 }
 
 export function useGetCategoryById(id: string) {
     
     return useQuery({
-        queryKey: ["category"],
-        queryFn: () => getCategoryById(id)
+        queryKey: ["category", id],
+        queryFn: () => getCategoryById(id),
+        enabled: !!id,
     });  
     
     

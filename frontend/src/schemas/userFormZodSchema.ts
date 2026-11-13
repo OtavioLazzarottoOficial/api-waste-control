@@ -6,10 +6,9 @@ export enum Roles {
 }
 
 export const userFormZodSchema = z.object({
-  name: z.string().min(2, "O nome deve conter no mínimo 2 caracteres!"),
+  name: z.string().min(2, "O nome deve conter no mínimo 2 caracteres!").max(200).refine((value) => value.trim().length > 0, "Informe o nome."),
   email: z.email("Email inválido!"),
-  password: z.string().min(6, "A senha deve conter no mínimo 6 caracteres!"),
-  roles: z.enum(Roles),
+  password: z.string().min(6, "A senha deve conter no mínimo 6 caracteres!").max(100).refine((value) => new TextEncoder().encode(value).length <= 72, "A senha deve ter no máximo 72 bytes."),
   created_at: z.string().optional(),
   updated_at: z.string().optional(),
 });

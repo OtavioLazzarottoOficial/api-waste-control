@@ -4,9 +4,8 @@ import { BadRequestException, Controller, Get, Query } from '@nestjs/common';
 import z from 'zod';
 import { ZodValidationPipe } from '../pipes/zod-validation-pipe';
 import { MealPresenter } from '../presenters/meal-presenter';
-import { Public } from '@/infra/auth/public';
 
-const pageQueryParamSchema = z.coerce.number().min(1).default(1);
+const pageQueryParamSchema = z.coerce.number().int().min(1).max(10000).default(1);
 
 const queryValidationPipe = new ZodValidationPipe(pageQueryParamSchema);
 
@@ -17,7 +16,6 @@ export class FetchRecentMealsController {
   constructor(private fetchRecentMeals: FetchRecentMealsUseCase) {}
 
   @Get()
-  @Public()
   async handle(@Query('page', queryValidationPipe) page: PageQueryParamSchema) {
     const result = await this.fetchRecentMeals.execute({ page });
 

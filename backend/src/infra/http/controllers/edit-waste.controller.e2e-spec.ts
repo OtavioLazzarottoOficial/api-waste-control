@@ -95,6 +95,6 @@ describe('Edit Waste (E2E)', () => {
       },
     });
 
-    expect(wasteOnDatabase?.quantity).toBe(20);
+    expect(wasteOnDatabase?.quantity.toNumber()).toBe(20);
   });
 });

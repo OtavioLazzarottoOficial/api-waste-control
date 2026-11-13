@@ -4,28 +4,41 @@ import { Button } from "../components/button/button";
 import { Input } from "../components/input/input";
 import { usePostUser } from "../hooks/usePostUser";
 import { useZodForm } from "../hooks/useZodForm";
-import {
-  userFormZodSchema,
-  type UserFormZodSchema,
-  Roles,
-} from "../schemas/userFormZodSchema";
-import { Select } from "../components/select/select";
+import { userFormZodSchema, type UserFormZodSchema } from "../schemas/userFormZodSchema";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api } from "../helpers/api";
+import { notifyError, notifySuccess } from "../helpers/notifications";
+import { useAuth } from "../contexts/auth-context";
+import { fetchAllPages } from "../helpers/fetchAllPages";
 
 type SignUpForm = UserFormZodSchema;
 
 function SignUp() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const { data: pendingUsers, isError: pendingError } = useQuery({
+    queryKey: ["pending-users"],
+    queryFn: () => fetchAllPages<{ id: string; name: string; email: string }>("/accounts/pending", "users"),
+    enabled: user?.roles === "ADMIN",
+  });
+  const { mutate: activate, isPending: isActivating } = useMutation({
+    mutationFn: (id: string) => api.patch(`/accounts/${id}/activate`),
+    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: ["pending-users"] }); notifySuccess("Conta ativada com sucesso."); },
+    onError: () => notifyError("Não foi possível ativar a conta. Tente novamente."),
+  });
   const { mutate: createUser, isPending } = usePostUser();
   const {
     handleSubmit,
     register,
+    reset,
     formState: { errors },
   } = useZodForm(userFormZodSchema);
 
   const handleSignUp: SubmitHandler<SignUpForm> = (data) => {
     createUser(data, {
       onSuccess: () => {
-        navigate("/dashboard");
+        reset();
       },
     });
   };
@@ -38,8 +51,7 @@ function SignUp() {
         <div className=" bg-white/50 rounded-xl shadow-md p-6">
           <h3 className="text-md mb-2">Adicionar novo usuário</h3>
           <p className="text-sm text-slate-500 mb-6">
-            Preencha os dados abaixo para criar um usuário capaz de acessar o
-            painel.
+            Cadastre um funcionário e ative a conta para liberar o acesso ao painel.
           </p>
 
           <form
@@ -61,18 +73,6 @@ function SignUp() {
               placeholder="seu@email.com"
               {...register("email")}
               error={errors.email?.message}
-              disabled={isPending}
-            />
-
-            <Select
-              label="Tipo"
-              options={[
-                { value: "", label: "Selecione uma das opçoes" },
-                { value: Roles.EMPLOYEE, label: "Usuário" },
-                { value: Roles.ADMIN, label: "Administrador" },
-              ]}
-              {...register("roles")}
-              error={errors.roles?.message}
               disabled={isPending}
             />
 
@@ -101,6 +101,19 @@ function SignUp() {
             </div>
           </form>
         </div>
+        {user?.roles === "ADMIN" && (
+          <div className="bg-white/50 rounded-xl shadow-md p-6">
+            <h3 className="text-md mb-2">Contas aguardando ativação</h3>
+            {pendingError && <p>Não foi possível carregar as contas pendentes.</p>}
+            {pendingUsers?.length === 0 && <p>Nenhuma conta pendente.</p>}
+            {pendingUsers?.map((pending) => (
+              <div key={pending.id} className="flex flex-col gap-3 sm:flex-row">
+                <span>{pending.name} ({pending.email})</span>
+                <Button type="button" disabled={isActivating} onClick={() => activate(pending.id)}>Ativar</Button>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

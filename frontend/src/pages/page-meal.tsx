@@ -22,11 +22,17 @@ import { Select } from "../components/select/select";
 function Meal() {
   const [enableEditing, setEnableEditing] = useState<boolean>(false);
   const [editingMealId, setEditingMealId] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
 
-  const { data: meals, isLoading } = useFetchMeals();
+  const { data: meals, isLoading, isError } = useFetchMeals();
   const { mutate: createMeal, isPending: isAdding } = usePostMeal();
   const { mutate: editMeal, isPending: isEditing } = useEditMeal();
   const { mutate: deleteMeal } = useDeleteMeal();
+  const totalItems = meals?.length ?? 0;
+  const totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
+  const page = Math.min(currentPage, totalPages);
+  const paginatedMeals = meals?.slice((page - 1) * itemsPerPage, page * itemsPerPage);
 
   const {
     handleSubmit,
@@ -39,10 +45,7 @@ function Meal() {
     createMeal({
       ...data,
       date: parseLocalDate(data.date),
-    });
-
-    setValue("date", "");
-    setValue("turn", "" as "DINNER");
+    }, { onSuccess: () => { setValue("date", ""); setValue("turn", "" as "DINNER"); } });
   };
 
   const clickEnableEditing = (meal: MealModel) => {
@@ -59,21 +62,18 @@ function Meal() {
       id: editingMealId, // ✅ pega do estado
       date: parseLocalDate(data.date),
       turn: data.turn,
-    });
-
-    setEnableEditing(false);
-    setEditingMealId(null);
-    setValue("date", "");
-    setValue("turn", "" as "DINNER");
+    }, { onSuccess: () => { setEnableEditing(false); setEditingMealId(null); setValue("date", ""); setValue("turn", "" as "DINNER"); } });
   };
 
+  if (isError) return <div className="flex flex-col px-4 sm:px-12 lg:px-24 pt-10 sm:pt-14">Não foi possível carregar as refeições.</div>;
   return (
     <div className="flex flex-col px-4 sm:px-12 lg:px-24 pt-10 sm:pt-14">
       <h2 className="text-2xl font-bold mb-4">Gerenciamento de Refeições</h2>
       <div className="flex flex-col gap-4">
         <div className="w-full bg-white/50 rounded-xl shadow-md p-6">
           <h3 className="text-md mb-2">Registrar Nova Refeição</h3>
-          <form className="flex flex-col sm:flex-row sm:items-end gap-6">
+          <form className="flex flex-col sm:flex-row sm:items-start gap-6">
+            <div className="w-full sm:w-48">
             <Input
               label="Data"
               type="date"
@@ -81,7 +81,8 @@ function Meal() {
               error={errors.date?.message}
               disabled={isAdding || isEditing}
             />
-            <div className="flex flex-col gap-2">
+            </div>
+            <div className="w-full sm:w-52">
               <Select
                 label="Turno"
                 options={[
@@ -95,6 +96,7 @@ function Meal() {
               />
             </div>
 
+            <div className="flex flex-wrap gap-2 sm:pt-7">
             {enableEditing ? (
               <>
                 <Button
@@ -129,6 +131,7 @@ function Meal() {
                 {isAdding ? "Registrando..." : "Registrar Refeição"}
               </Button>
             )}
+            </div>
           </form>
         </div>
 
@@ -140,12 +143,13 @@ function Meal() {
           <div className="flex flex-col items-center justify-center gap-2 p-12">
             <MdOutlineErrorOutline className="w-10 h-10 text-gray-300" />
             <p className="text-gray-400 text-sm">
-              Nenhum registro de desperdício encontrado.
+              Nenhuma refeição encontrada.
             </p>
           </div>
         ) : (
-          <ul className="flex flex-col w-full bg-white/50 rounded-xl shadow-md">
-            {meals?.map((meal) => (
+          <div className="w-full bg-white/50 rounded-xl shadow-md overflow-hidden">
+          <ul className="flex flex-col w-full">
+            {paginatedMeals?.map((meal) => (
               <li
                 key={meal.id}
                 className="flex flex-col sm:flex-row justify-between sm:items-center w-full min-h-[5.5rem] border-b border-black/10 last:border-b-0 py-4 px-4 sm:px-8 hover:bg-zinc-50 transition-colors gap-4"
@@ -214,6 +218,19 @@ function Meal() {
               </li>
             ))}
           </ul>
+          {totalItems > itemsPerPage && (
+            <div className="flex flex-col sm:flex-row justify-between items-center w-full px-8 py-4 bg-slate-50/50 border-t border-black/10 gap-4">
+              <span className="text-sm text-gray-500">
+                Mostrando {(page - 1) * itemsPerPage + 1} a {Math.min(page * itemsPerPage, totalItems)} de {totalItems} refeições
+              </span>
+              <div className="flex flex-row gap-2 items-center">
+                <Button type="button" onClick={() => setCurrentPage(page - 1)} disabled={page === 1} className="!h-9 !py-1 text-sm font-semibold px-4 enabled:hover:bg-orange-600">Anterior</Button>
+                <span className="text-sm font-medium text-slate-700 px-2">Página {page} de {totalPages}</span>
+                <Button type="button" onClick={() => setCurrentPage(page + 1)} disabled={page === totalPages} className="!h-9 !py-1 text-sm font-semibold px-4 enabled:hover:bg-orange-600">Próximo</Button>
+              </div>
+            </div>
+          )}
+          </div>
         )}
       </div>
     </div>

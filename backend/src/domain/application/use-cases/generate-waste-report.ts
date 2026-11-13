@@ -3,6 +3,8 @@ import { Either, right, left } from '@/core/either';
 import { WastesRepository } from '../repositories/wastes-repository';
 import { PdfGenerator } from '../services/pdf-generator';
 import { InvalidDatesError } from './errors/invalid-dates-error';
+import { ReportTooLargeError } from './errors/report-too-large-error';
+import { MAX_REPORT_RECORDS } from '../services/report-limits';
 
 interface GenerateWasteReportUseCaseRequest {
   startDate: Date;
@@ -10,7 +12,7 @@ interface GenerateWasteReportUseCaseRequest {
 }
 
 type GenerateWasteReportUseCaseResponse = Either<
-  InvalidDatesError,
+  InvalidDatesError | ReportTooLargeError,
   {
     pdf: Buffer;
   }
@@ -27,14 +29,16 @@ export class GenerateWasteReportUseCase {
     startDate,
     endDate,
   }: GenerateWasteReportUseCaseRequest): Promise<GenerateWasteReportUseCaseResponse> {
-    if (startDate > endDate) {
+    if (!Number.isFinite(startDate.getTime()) || !Number.isFinite(endDate.getTime()) || startDate > endDate || endDate.getTime() - startDate.getTime() >= 366 * 24 * 60 * 60 * 1000) {
       return left(new InvalidDatesError());
     }
 
     const wastes = await this.wastesRepository.findManyWithDetailsByDateRange(
       startDate,
-      endDate,
+      new Date(endDate.getTime() + 24 * 60 * 60 * 1000),
     );
+
+    if (wastes.length > MAX_REPORT_RECORDS) return left(new ReportTooLargeError());
 
     const pdf = await this.pdfGenerator.generateWasteReport(wastes, {
       startDate,

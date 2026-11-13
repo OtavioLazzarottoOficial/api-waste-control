@@ -5,7 +5,7 @@ import { ZodValidationPipe } from '../pipes/zod-validation-pipe';
 import { FetchRecentMealItensUseCase } from '@/domain/application/use-cases/fetch-recent-meal-itens';
 import { MealItemPresenter } from '../presenters/mealItem-presenter';
 
-const pageQueryParamSchema = z.coerce.number().min(1).default(1);
+const pageQueryParamSchema = z.coerce.number().int().min(1).max(10000).default(1);
 
 const queryValidationPipe = new ZodValidationPipe(pageQueryParamSchema);
 

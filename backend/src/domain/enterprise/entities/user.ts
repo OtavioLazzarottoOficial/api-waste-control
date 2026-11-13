@@ -51,6 +51,11 @@ export class User extends Entity<UserProps> {
     this.touch();
   }
 
+  activate() {
+    this.props.active = true;
+    this.touch();
+  }
+
   private touch() {
     this.props.updatedAt = new Date();
   }

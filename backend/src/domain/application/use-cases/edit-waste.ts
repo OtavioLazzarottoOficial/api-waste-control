@@ -4,6 +4,8 @@ import { ReasonType } from '@/domain/enterprise/entities/waste';
 import { Injectable } from '@nestjs/common';
 import { left, Either, right } from '@/core/either';
 import { ResourceNotFoundError } from '@/core/erros/errors/resource-not-found-error';
+import { isValidQuantity } from '@/domain/enterprise/entities/quantity';
+import { InvalidQuantityError } from './errors/invalid-quantity-error';
 
 interface EditWasteUseCaseRequest {
   wasteId: string;
@@ -12,7 +14,7 @@ interface EditWasteUseCaseRequest {
   reason?: ReasonType;
 }
 
-type EditWasteUseCaseResponse = Either<ResourceNotFoundError, {}>;
+type EditWasteUseCaseResponse = Either<ResourceNotFoundError | InvalidQuantityError, {}>;
 
 @Injectable()
 export class EditWasteUseCase {
@@ -29,12 +31,13 @@ export class EditWasteUseCase {
     if (!waste) {
       return left(new ResourceNotFoundError());
     }
+    if (quantity !== undefined && !isValidQuantity(quantity)) return left(new InvalidQuantityError());
 
     if (mealItemId) {
       waste.mealItemId = new UniqueEntityID(mealItemId);
     }
 
-    if (quantity) {
+    if (quantity !== undefined) {
       waste.quantity = quantity;
     }
 

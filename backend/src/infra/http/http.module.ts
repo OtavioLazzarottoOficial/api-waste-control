@@ -61,10 +61,19 @@ import { GenerateWasteReportController } from './controllers/generate-waste-repo
 import { GenerateWasteReportUseCase } from '@/domain/application/use-cases/generate-waste-report';
 import { PdfGenerator } from '@/domain/application/services/pdf-generator';
 import { PdfKitGenerator } from '../services/pdfkit-generator';
+import { ActivateUserController } from './controllers/activate-user.controller';
+import { ActivateUserUseCase } from '@/domain/application/use-cases/activate-user';
+import { FetchPendingUsersController } from './controllers/fetch-pending-users.controller';
+import { CurrentSessionController } from './controllers/current-session.controller';
+import { RecordWasteController } from './controllers/record-waste.controller';
+import { FetchPendingUsersUseCase } from '@/domain/application/use-cases/fetch-pending-users';
+import { RecordWasteUseCase } from '@/domain/application/use-cases/record-waste';
 
 @Module({
   imports: [DatabaseModule, CryptographyModule],
   controllers: [
+    FetchPendingUsersController, CurrentSessionController, RecordWasteController,
+    ActivateUserController,
     CreateAccountController,
     AuthenticateController,
     FetchRecentCategoriesController,
@@ -97,6 +106,8 @@ import { PdfKitGenerator } from '../services/pdfkit-generator';
   ],
 
   providers: [
+    FetchPendingUsersUseCase, RecordWasteUseCase,
+    ActivateUserUseCase,
     CreateCategoryUseCase,
     CreateFoodUseCase,
     FetchRecentCategoriesUseCase,

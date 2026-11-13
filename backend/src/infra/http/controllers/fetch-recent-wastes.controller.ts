@@ -5,7 +5,7 @@ import { ZodValidationPipe } from '../pipes/zod-validation-pipe';
 import { FetchRecentWastesUseCase } from '@/domain/application/use-cases/fetch-recent-wastes';
 import { WastePresenter } from '../presenters/waste-presenter';
 
-const pageQueryParamSchema = z.coerce.number().min(1).default(1);
+const pageQueryParamSchema = z.coerce.number().int().min(1).max(10000).default(1);
 
 const queryValidationPipe = new ZodValidationPipe(pageQueryParamSchema);
 

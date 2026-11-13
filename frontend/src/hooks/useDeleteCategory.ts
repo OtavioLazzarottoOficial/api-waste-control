@@ -1,3 +1,4 @@
+import { apiErrorMessage } from '../helpers/apiError';
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../helpers/api";
 import { notifyError, notifySuccess } from "../helpers/notifications";
@@ -20,8 +21,8 @@ export function useDeleteCategory() {
             queryClient.invalidateQueries({ queryKey: ["categories"] });
             notifySuccess("Categoria removida com sucesso.");
         },
-        onError: () => {
-            notifyError("Erro ao remover categoria. Tente novamente.");
+        onError: (error) => {
+            notifyError(apiErrorMessage(error, "Erro ao remover categoria. Tente novamente."));
         }
     });
 }

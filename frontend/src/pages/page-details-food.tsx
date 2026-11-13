@@ -20,6 +20,7 @@ import { usePostWaste } from "../hooks/usePostWaste";
 import { useDeleteMealItem } from "../hooks/useDeleteMealItem";
 import { useEditMealItem } from "../hooks/useEditMealItem";
 import { notifyError } from "../helpers/notifications";
+import { formatWeight, isValidQuantity } from "../helpers/quantity";
 
 function FoodDetails() {
   enum ReasonType {
@@ -42,15 +43,15 @@ function FoodDetails() {
 
   const { mealId } = useParams();
 
-  const { data: foods } = useFetchFoods();
-  const { data: categories } = useFetchCategories();
+  const { data: foods, isError: foodsError } = useFetchFoods();
+  const { data: categories, isError: categoriesError } = useFetchCategories();
   
   const { mutate: postItemMeal } = usePostItemMeal();
-  const { mutate: postWaste } = usePostWaste();
+  const { mutate: postWaste, isPending: isRecordingWaste } = usePostWaste();
   const { mutate: editMealItem } = useEditMealItem();
   const { mutate: deleteMealItem } = useDeleteMealItem();
 
-  const { data: detailsMeal, isLoading } = useGetItemMealById(mealId!);
+  const { data: detailsMeal, isLoading, isError: detailsError } = useGetItemMealById(mealId!);
 
   const {
     handleSubmit,
@@ -63,10 +64,10 @@ function FoodDetails() {
   const quantityServedWatch = watch("quantityServed");
   
   useEffect(() => {
-    if (quantityServedWatch !== undefined) {
+    if (!enableEditing && quantityServedWatch !== undefined) {
       setValue("quantityConsumed", Number(quantityServedWatch || 0));
     }
-  }, [quantityServedWatch, setValue]);
+  }, [quantityServedWatch, setValue, enableEditing]);
 
   const filteredFoods = foods?.filter((food) => {
     const matchesCategory = selectedCategoryFilter ? food.categoryId === selectedCategoryFilter : true;
@@ -77,10 +78,7 @@ function FoodDetails() {
   const handlePostMealItem: SubmitHandler<ItemMeal> = (data) => {
     data.mealId = mealId!;
     data.quantityConsumed = Number(data.quantityServed);
-    postItemMeal(data);
-    setValue("foodId", "");
-    setValue("quantityServed", 0);
-    setValue("quantityConsumed", 0);
+    postItemMeal(data, { onSuccess: () => { setValue("foodId", ""); setValue("quantityServed", 0); setValue("quantityConsumed", 0); } });
   };
 
   const clickEnableEditing = (item: NonNullable<Meal["mealItems"]>[number]) => {
@@ -99,14 +97,9 @@ function FoodDetails() {
         mealId: mealId!,
         foodId: data.foodId,
         quantityServed: Number(data.quantityServed),
-        quantityConsumed: Number(data.quantityServed),
+        quantityConsumed: Number(data.quantityConsumed),
       },
-    });
-    setEnableEditing(false);
-    setEditingItemId(null);
-    setValue("foodId", "");
-    setValue("quantityServed", 0);
-    setValue("quantityConsumed", 0);
+    }, { onSuccess: () => { setEnableEditing(false); setEditingItemId(null); setValue("foodId", ""); setValue("quantityServed", 0); setValue("quantityConsumed", 0); } });
   };
 
   const handleDeleteMealItem = (id: string) => {
@@ -118,21 +111,10 @@ function FoodDetails() {
       mealItemId: item.id!,
       quantity: waste,
       reason: reason!,
-    });
-    editMealItem({
-      id: item.id!,
-      data: {
-        mealId: mealId!,
-        foodId: item.foodId,
-        quantityServed: Number(item.quantityServed),
-        quantityConsumed: Number(item.quantityServed) - waste,
-      },
-    });
-    setReportingItemId(null);
-    setWaste(0);
-    setReason(undefined);
+    }, { onSuccess: () => { setReportingItemId(null); setWaste(0); setReason(undefined); } });
   };
 
+  if (foodsError || categoriesError || detailsError) return <div className="flex flex-col px-4 sm:px-12 lg:px-24 pt-10 sm:pt-14">Não foi possível carregar os detalhes da refeição.</div>;
   return (
     <div className="flex flex-col px-4 sm:px-12 lg:px-24 pt-10 sm:pt-14">
       <div className="flex flex-row gap-4 items-center mb-6">
@@ -258,12 +240,12 @@ function FoodDetails() {
                     <form
                       onSubmit={(e) => {
                         e.preventDefault();
-                        if (waste <= 0) {
-                          notifyError("A quantidade desperdiçada deve ser maior que zero!");
+                        if (!isValidQuantity(waste) || waste <= 0) {
+                          notifyError("Informe uma quantidade positiva com até duas casas decimais.");
                           return;
                         }
-                        if (waste > Number(item.quantityServed)) {
-                          notifyError("A quantidade desperdiçada não pode ser maior que a quantidade servida!");
+                        if (waste > Number(item.quantityConsumed)) {
+                          notifyError("A quantidade desperdiçada não pode ser maior que a quantidade disponível!");
                           return;
                         }
                         if (!reason) {
@@ -278,6 +260,7 @@ function FoodDetails() {
                         <Input
                           label="Qtd Desperdiçada (g)"
                           type="number"
+                          step="0.01"
                           placeholder="0"
                           value={waste || ""}
                           onChange={(e) => setWaste(Number(e.target.value))}
@@ -301,7 +284,7 @@ function FoodDetails() {
                       </div>
 
                       <div className="flex flex-row gap-2">
-                        <Button type="submit" color="bg-green-500">
+                        <Button type="submit" color="bg-green-500" disabled={isRecordingWaste}>
                           Salvar
                         </Button>
                         <Button
@@ -323,11 +306,11 @@ function FoodDetails() {
                     <div className="flex flex-col">
                       <h3 className="text-md">{item.food?.name}</h3>
                       <p className="text-sm text-gray-500">
-                        Servido: {item.quantityServed}g - Consumido:{" "}
-                        {item.quantityConsumed}g
+                        Servido: {formatWeight(Number(item.quantityServed))} - Consumido:{" "}
+                        {formatWeight(Number(item.quantityConsumed))}
                       </p>
                       <p className="text-sm font-bold text-red-500">
-                        Sobra: {Number(item.quantityServed) - Number(item.quantityConsumed)}g
+                        Sobra: {formatWeight(Number(item.quantityServed) - Number(item.quantityConsumed))}
                       </p>
                     </div>
                     <div className="flex flex-row gap-2 self-end sm:self-auto">
@@ -337,7 +320,7 @@ function FoodDetails() {
                         color="bg-zinc-500"
                         onClick={() => {
                           setReportingItemId(item.id!);
-                          setWaste(Number(item.quantityServed) - Number(item.quantityConsumed));
+                          setWaste(0);
                         }}
                       >
                         Reportar Desperdício

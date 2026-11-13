@@ -9,16 +9,14 @@ import z from 'zod';
 import { ZodValidationPipe } from '../pipes/zod-validation-pipe';
 import { FetchRecentCategoriesUseCase } from '@/domain/application/use-cases/fetch-recent-categories';
 import { CategoryPresenter } from '../presenters/category-presenter';
-import { Public } from '@/infra/auth/public';
 
-const pageQueryParamSchema = z.coerce.number().min(1).default(1);
+const pageQueryParamSchema = z.coerce.number().int().min(1).max(10000).default(1);
 
 const queryValidationPipe = new ZodValidationPipe(pageQueryParamSchema);
 
 type PageQueryParamSchema = z.infer<typeof pageQueryParamSchema>;
 
 @Controller('/categories')
-@Public()
 @ApiTags('Categories')
 export class FetchRecentCategoriesController {
   constructor(private fetchRecentCategories: FetchRecentCategoriesUseCase) {}

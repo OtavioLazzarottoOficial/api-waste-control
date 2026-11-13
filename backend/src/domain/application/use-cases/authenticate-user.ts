@@ -31,7 +31,7 @@ export class AuthenticateUserUseCase {
   }: AuthenticateUserUseCaseRequest): Promise<AuthenticateUserUseCaseResponse> {
     const user = await this.usersRepository.findByEmail(email);
 
-    if (!user) {
+    if (!user || !user.active) {
       return left(new WrongCredentialsError());
     }
 

@@ -1,5 +1,3 @@
-import { faker } from '@faker-js/faker';
-
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { MealItem } from '@/domain/enterprise/entities/meal-item';
 
@@ -11,16 +9,8 @@ export function makeMealItem(
     {
       mealId: new UniqueEntityID(),
       foodId: new UniqueEntityID(),
-      quantityServed: faker.number.float({
-        min: 10,
-        max: 100,
-        multipleOf: 0.02,
-      }),
-      quantityConsumed: faker.number.float({
-        min: 10,
-        max: 100,
-        multipleOf: 0.02,
-      }),
+      quantityServed: 100,
+      quantityConsumed: 50,
       ...override,
     },
     id,

@@ -43,4 +43,9 @@ describe('Create Meal Item', () => {
       QuantityConsumedLessThanQuantityServedError,
     );
   });
+
+  it.each([-1, 1.001, 100000000, Infinity])('rejects invalid quantities: %s', async (quantity) => {
+    const result = await sut.execute({ mealId: 'meal', foodId: 'food', quantityServed: quantity, quantityConsumed: 0 });
+    expect(result.isLeft()).toBe(true);
+  });
 });

@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { randomUUID } from 'crypto';
 import { execSync } from 'child_process';
 import { Test } from '@nestjs/testing';
@@ -20,7 +21,7 @@ export async function setupE2E(): Promise<{
   process.env.DATABASE_URL = url.toString();
 
   execSync('npx prisma migrate deploy', {
-    stdio: 'inherit',
+    stdio: 'pipe',
     env: {
       ...process.env,
     },

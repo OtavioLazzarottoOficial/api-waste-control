@@ -1,6 +1,7 @@
+import { ParseUUIDPipe } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { GetCategoryByIdUseCase } from "@/domain/application/use-cases/get-by-id-category";
-import { BadRequestException, Controller, Get, Param } from "@nestjs/common";
+import { NotFoundException, Controller, Get, Param } from "@nestjs/common";
 import { CategoryPresenter } from "../presenters/category-presenter";
 
 
@@ -11,11 +12,11 @@ export class GetByIdCategoryController {
     constructor(private getCategoryById: GetCategoryByIdUseCase) {}
 
     @Get()
-    async handle(@Param('id') id: string) {
+    async handle(@Param('id', ParseUUIDPipe) id: string) {
         const result = await this.getCategoryById.execute({id})
 
         if(result.isLeft()) {
-            throw new BadRequestException()
+            throw new NotFoundException()
         }
 
         return { category: CategoryPresenter.toHttp(result.value.category) }

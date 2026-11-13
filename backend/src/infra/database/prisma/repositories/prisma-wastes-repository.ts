@@ -8,6 +8,7 @@ import { PaginationParams } from '@/domain/enterprise/repositories/pagination-pa
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
 import { PrismaWasteMapper } from '../mappers/prisma-waste-mapper';
+import { MAX_REPORT_RECORDS } from '@/domain/application/services/report-limits';
 
 @Injectable()
 export class PrismaWastesRepository implements WastesRepository {
@@ -29,9 +30,7 @@ export class PrismaWastesRepository implements WastesRepository {
 
   async findManyRecent({ page }: PaginationParams): Promise<Waste[]> {
     const wastes = await this.prisma.waste.findMany({
-      orderBy: {
-        createdAt: 'desc',
-      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: 20,
       skip: (page - 1) * 20,
     });
@@ -47,9 +46,10 @@ export class PrismaWastesRepository implements WastesRepository {
       where: {
         createdAt: {
           gte: startDate,
-          lte: endDate,
+          lt: endDate,
         },
       },
+      take: MAX_REPORT_RECORDS + 1,
       include: {
         mealItem: {
           include: {

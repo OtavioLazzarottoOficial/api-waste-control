@@ -26,6 +26,7 @@ let sut: GenerateWasteReportUseCase;
 
 describe('Generate Waste Report Use Case', () => {
   beforeEach(() => {
+    fakePdfGenerator.generateWasteReport.mockClear();
     inMemoryMealItensRepository = new InMemoryMealItensRepository();
     inMemoryFoodsRepository = new InMemoryFoodsRepository();
     inMemoryCategoriesRepository = new InMemoryCategoriesRepository();
@@ -103,5 +104,25 @@ describe('Generate Waste Report Use Case', () => {
 
     expect(result.isLeft()).toBe(true);
     expect(result.value).toBeInstanceOf(InvalidDatesError);
+  });
+
+  test('rejects a report period longer than 366 days', async () => {
+    const result = await sut.execute({ startDate: new Date('2024-01-01'), endDate: new Date('2025-01-02') });
+    expect(result.isLeft()).toBe(true);
+  });
+
+  test('includes the whole final UTC day and excludes the following midnight', async () => {
+    for (const createdAt of ['2026-06-02T23:59:59.999Z', '2026-06-03T00:00:00.000Z']) {
+      inMemoryWastesRepository.items.push(makeWaste({ quantity: 3, createdAt: new Date(createdAt) }));
+    }
+    await sut.execute({ startDate: new Date('2026-06-02'), endDate: new Date('2026-06-02') });
+    expect(fakePdfGenerator.generateWasteReport.mock.calls[0][0]).toHaveLength(1);
+  });
+
+  test('rejects reports over the record limit before generating the PDF', async () => {
+    vi.spyOn(inMemoryWastesRepository, 'findManyWithDetailsByDateRange').mockResolvedValue(new Array(10001).fill({}) as never);
+    const result = await sut.execute({ startDate: new Date('2026-06-02'), endDate: new Date('2026-06-02') });
+    expect(result.isLeft()).toBe(true);
+    expect(fakePdfGenerator.generateWasteReport).not.toHaveBeenCalled();
   });
 });

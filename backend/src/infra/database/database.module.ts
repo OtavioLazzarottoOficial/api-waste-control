@@ -12,9 +12,12 @@ import { MealItensRepository } from '@/domain/application/repositories/meal-item
 import { MealsRepository } from '@/domain/application/repositories/meals-repository';
 import { UsersRepository } from '@/domain/application/repositories/users-repository';
 import { WastesRepository } from '@/domain/application/repositories/wastes-repository';
+import { WasteRecorder } from '@/domain/application/services/waste-recorder';
+import { PrismaWasteRecorder } from './prisma/prisma-waste-recorder';
 
 @Module({
   providers: [
+    { provide: WasteRecorder, useClass: PrismaWasteRecorder },
     PrismaService,
     {
       provide: CategoriesRepository,
@@ -42,6 +45,7 @@ import { WastesRepository } from '@/domain/application/repositories/wastes-repos
     },
   ],
   exports: [
+    WasteRecorder,
     PrismaService,
     CategoriesRepository,
     FoodsRepository,

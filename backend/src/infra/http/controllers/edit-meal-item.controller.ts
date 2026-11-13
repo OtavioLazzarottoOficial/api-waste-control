@@ -1,3 +1,4 @@
+import { ParseUUIDPipe } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import {
   BadRequestException,
@@ -10,12 +11,15 @@ import {
 import z from 'zod';
 import { ZodValidationPipe } from '../pipes/zod-validation-pipe';
 import { EditMealItemUseCase } from '@/domain/application/use-cases/edit-meal-item';
+import { isValidQuantity } from '@/domain/enterprise/entities/quantity';
+import { ResourceNotFoundError } from '@/core/erros/errors/resource-not-found-error';
+import { NotFoundException } from '@nestjs/common';
 
 const editMealItemBodySchema = z.object({
   mealId: z.uuid().optional(),
   foodId: z.uuid().optional(),
-  quantityServed: z.coerce.number().optional(),
-  quantityConsumed: z.coerce.number().optional(),
+  quantityServed: z.coerce.number().refine(isValidQuantity).optional(),
+  quantityConsumed: z.coerce.number().refine(isValidQuantity).optional(),
 });
 
 const BodyValidationPipe = new ZodValidationPipe(editMealItemBodySchema);
@@ -32,7 +36,7 @@ export class EditMealItemController {
   @HttpCode(204)
   async handle(
     @Body(BodyValidationPipe) body: EditMealItemBodySchema,
-    @Param('id') mealItemId: string,
+    @Param('id', ParseUUIDPipe) mealItemId: string,
   ) {
     const { foodId, mealId, quantityConsumed, quantityServed } = body;
 
@@ -45,7 +49,8 @@ export class EditMealItemController {
     });
 
     if (result.isLeft()) {
-      throw new BadRequestException();
+      if (result.value instanceof ResourceNotFoundError) throw new NotFoundException(result.value.message);
+      throw new BadRequestException(result.value.message);
     }
   }
 }

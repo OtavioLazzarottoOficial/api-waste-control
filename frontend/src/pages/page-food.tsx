@@ -26,8 +26,8 @@ function Food() {
   const [currentPage, setCurrentPage] = useState<number>(1);
   const itemsPerPage = 10;
 
-  const { data: foods, isLoading } = useFetchFoods();
-  const { data: categories } = useFetchCategories();
+  const { data: foods, isLoading, isError } = useFetchFoods();
+  const { data: categories, isError: categoriesError } = useFetchCategories();
   const postFood = usePostFood();
   const { mutate } = postFood;
   const isAdding = postFood.status === "pending";
@@ -44,17 +44,11 @@ function Food() {
   } = useFoodFormZodSchema();
 
   const handlePostFood: SubmitHandler<FoodModel> = (data) => {
-    mutate(data);
-    setValue("name", "");
-    setValue("categoryId", "");
+    mutate(data, { onSuccess: () => { setValue("name", ""); setValue("categoryId", ""); } });
   };
 
   const handleEditFood: SubmitHandler<FoodModel> = (data) => {
-    editFood({ ...data, id: editingFoodId! });
-    setEnableEditing(false);
-    setEditingFoodId(null);
-    setValue("name", "");
-    setValue("categoryId", "");
+    editFood({ ...data, id: editingFoodId! }, { onSuccess: () => { setEnableEditing(false); setEditingFoodId(null); setValue("name", ""); setValue("categoryId", ""); } });
   };
 
   const clickEnableEditing = (food: FoodModel) => {
@@ -86,6 +80,7 @@ function Food() {
     return filteredFoods.slice(startIndex, startIndex + itemsPerPage);
   }, [filteredFoods, currentPage, itemsPerPage]);
 
+  if (isError || categoriesError) return <div className="flex flex-col px-4 sm:px-12 lg:px-24 pt-10 sm:pt-14">Não foi possível carregar alimentos e categorias.</div>;
   return (
     <div className="flex flex-col px-4 sm:px-12 lg:px-24 pt-10 sm:pt-14">
       <h2 className="text-2xl font-bold mb-4">Gerenciamento de Alimentos</h2>
@@ -244,8 +239,7 @@ function Food() {
                     type="button"
                     onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
                     disabled={currentPage === 1}
-                    color="bg-slate-800"
-                    className="!h-9 !py-1 text-sm font-semibold text-white px-4 rounded-lg cursor-pointer"
+                    className="!h-9 !py-1 text-sm font-semibold text-white px-4 rounded-lg enabled:hover:bg-orange-600"
                   >
                     Anterior
                   </Button>
@@ -256,8 +250,7 @@ function Food() {
                     type="button"
                     onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
                     disabled={currentPage === totalPages}
-                    color="bg-slate-800"
-                    className="!h-9 !py-1 text-sm font-semibold text-white px-4 rounded-lg cursor-pointer"
+                    className="!h-9 !py-1 text-sm font-semibold text-white px-4 rounded-lg enabled:hover:bg-orange-600"
                   >
                     Próximo
                   </Button>

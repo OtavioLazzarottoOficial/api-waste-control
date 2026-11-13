@@ -1,3 +1,4 @@
+import { ParseUUIDPipe } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { BadRequestException, Controller, Get, Param } from '@nestjs/common';
 import { FetchMealItemsByMealIdUseCase } from '@/domain/application/use-cases/fetch-meal-items-by-meal-id';
@@ -10,7 +11,7 @@ export class FetchMealItemsByMealIdController {
   constructor(private fetchMealItemsByMealId: FetchMealItemsByMealIdUseCase) {}
 
   @Get()
-  async handle(@Param('mealId') mealId: string) {
+  async handle(@Param('mealId', ParseUUIDPipe) mealId: string) {
     const result = await this.fetchMealItemsByMealId.execute({ mealId });
 
     if (result.isLeft()) {

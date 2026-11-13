@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../helpers/api";
 import { notifyError, notifySuccess } from "../helpers/notifications";
 import type { UserFormZodSchema } from "../schemas/userFormZodSchema";
@@ -15,10 +15,12 @@ async function createUser(data: UserFormZodSchema): Promise<void> {
 }
 
 export function usePostUser() {
+  const queryClient = useQueryClient();
   return useMutation<void, AxiosError<{ message?: string }>, UserFormZodSchema>({
     mutationFn: createUser,
     onSuccess: () => {
-      notifySuccess("Usuário cadastrado com sucesso.");
+      void queryClient.invalidateQueries({ queryKey: ["pending-users"] });
+      notifySuccess("Usuário cadastrado. Ative a conta para liberar o acesso.");
     },
     onError: (error) => {
       const rawMessage = error.response?.data?.message || "Erro ao cadastrar usuário. Tente novamente.";

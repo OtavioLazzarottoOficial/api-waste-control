@@ -31,8 +31,6 @@ export class PrismaMealsRepository implements MealsRepository {
       return null;
     }
 
-    console.log(meal);
-
     return PrismaMealMapper.toDomain(meal);
   }
 
@@ -63,9 +61,7 @@ export class PrismaMealsRepository implements MealsRepository {
 
   async findManyRecent({ page }: PaginationParams): Promise<Meal[]> {
     const meals = await this.prisma.meal.findMany({
-      orderBy: {
-        createdAt: 'desc',
-      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: 20,
       skip: (page - 1) * 20,
       include: {

@@ -1,3 +1,4 @@
+import { ParseUUIDPipe, NotFoundException } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { TurnsType as PrismaTurnsType } from '@prisma/client';
 import { BadRequestException, Body, Controller, HttpCode, Param, Post, Put } from '@nestjs/common';
@@ -25,7 +26,7 @@ export class EditMealController {
   @HttpCode(204)
   async handle(
     @Body(bodyValidationPipe) body: EditMealBodySchema,
-    @Param('id') mealId: string,
+    @Param('id', ParseUUIDPipe) mealId: string,
   ) {
     const { date, turn } = body;
 
@@ -36,7 +37,7 @@ export class EditMealController {
     });
 
     if(result.isLeft()) {
-      throw new BadRequestException()
+      throw new NotFoundException()
     }
   }
 }

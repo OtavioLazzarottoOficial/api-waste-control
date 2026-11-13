@@ -39,7 +39,7 @@ model User {
 
 model Category {
   id        String    @id @default(uuid())
-  name      String
+  name      String    @unique
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime? @updatedAt @map("updated_at")
   food      Food[]
@@ -49,7 +49,7 @@ model Category {
 
 model Food {
   id         String   @id @default(uuid())
-  name       String
+  name       String   @unique
   createdAt  DateTime @default(now()) @map("created_at")
   updatedAt  DateTime @updatedAt @map("updated_at")
   categoryId String   @map("category_id")
@@ -83,7 +83,7 @@ model MealItem {
   mealId           String    @map("meal_id")
   foodId           String    @map("food_id")
 
-  meal   Meal    @relation(fields: [mealId], references: [id], onDelete: Cascade)
+  meal   Meal    @relation(fields: [mealId], references: [id], onDelete: Restrict)
   food   Food    @relation(fields: [foodId], references: [id])
   wastes Waste[]
 
@@ -98,7 +98,8 @@ model Waste {
   updatedAt  DateTime?  @updatedAt @map("updated_at")
   mealItemId String     @map("meal_item_id")
 
-  mealItem MealItem @relation(fields: [mealItemId], references: [id], onDelete: Cascade)
+  mealItem MealItem @relation(fields: [mealItemId], references: [id], onDelete: Restrict)
 
+  @@index([createdAt(sort: Desc), id(sort: Desc)], map: "wastes_created_at_id_idx")
   @@map("wastes")
 }

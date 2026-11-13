@@ -38,7 +38,7 @@ export class InMemoryWastesRepository implements WastesRepository {
 
   async findManyWithDetailsByDateRange(startDate: Date, endDate: Date) {
     const wastes = this.items.filter((waste) => {
-      return waste.createdAt >= startDate && waste.createdAt <= endDate;
+      return waste.createdAt >= startDate && waste.createdAt < endDate;
     });
 
     const wasteWithDetailsList: WasteWithDetails[] = [];

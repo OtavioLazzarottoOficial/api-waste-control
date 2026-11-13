@@ -59,26 +59,18 @@ describe('Create MealItem (E2E)', () => {
       ),
     });
 
-    const mealItem = await db.mealItem.create({
-      data: PrismaMealItemMapper.toPrisma(
-        makeMealItem({
-          foodId: new UniqueEntityID(food.id),
-          mealId: new UniqueEntityID(meal.id),
-        }),
-      ),
-    });
-
     const response = await request(app.getHttpServer())
       .post('/mealItems')
       .set('Authorization', `Bearer ${accessToken}`)
-      .send(mealItem);
+      .send({ mealId: meal.id, foodId: food.id, quantityServed: 20, quantityConsumed: 10 });
 
 
     expect(response.statusCode).toBe(201);
 
     const mealItemOnDatabase = await db.mealItem.findFirst({
       where: {
-        id: mealItem.id,
+        mealId: meal.id,
+        foodId: food.id,
       },
     });
 

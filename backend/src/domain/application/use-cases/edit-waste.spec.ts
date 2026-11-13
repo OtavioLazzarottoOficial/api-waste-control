@@ -34,4 +34,13 @@ describe('Edit Waste', () => {
       reason: ReasonType.ERROR_PREPARATION,
     });
   });
+
+  it('accepts zero and rejects invalid quantities', async () => {
+    const waste = makeWaste({ quantity: 10 });
+    await inMemoryWastesRepository.create(waste);
+    expect((await sut.execute({ wasteId: waste.id.toString(), quantity: -1 })).isLeft()).toBe(true);
+    expect(waste.quantity).toBe(10);
+    expect((await sut.execute({ wasteId: waste.id.toString(), quantity: 0 })).isRight()).toBe(true);
+    expect(waste.quantity).toBe(0);
+  });
 });

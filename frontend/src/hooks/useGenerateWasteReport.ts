@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { api } from "../helpers/api";
 import { notifyError, notifySuccess } from "../helpers/notifications";
+import axios from "axios";
 
 interface ReportParams {
   startDate: string;
@@ -32,9 +33,12 @@ export function useGenerateWasteReport() {
       window.URL.revokeObjectURL(url);
       notifySuccess("Relatório gerado com sucesso.");
     },
-    onError: (error) => {
-      console.error(error);
-      notifyError("Erro ao gerar relatório. Tente novamente.");
+    onError: async (error) => {
+      let message = "Erro ao gerar relatório. Tente novamente.";
+      if (axios.isAxiosError(error) && error.response?.data instanceof Blob) {
+        try { const data = JSON.parse(await error.response.data.text()); if (typeof data.message === "string") message = data.message; } catch { /* resposta não é JSON */ }
+      }
+      notifyError(message);
     },
   });
 }

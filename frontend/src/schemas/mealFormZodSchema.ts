@@ -4,7 +4,7 @@ import { useZodForm } from "../hooks/useZodForm";
 export const mealFormZodSchema = z.object({
   id: z.string().uuid().optional(),
   date: z.string().min(1, "Data da refeição é obrigatória!"),
-  turn: z.enum(["DINNER", "AFTERNOON"]),
+  turn: z.enum(["DINNER", "AFTERNOON"], { message: "Selecione o turno da refeição: almoço ou jantar." }),
   mealItems: z
     .array(
       z.object({

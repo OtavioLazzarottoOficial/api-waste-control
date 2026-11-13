@@ -1,3 +1,5 @@
+import { NotFoundException } from '@nestjs/common';
+import { ParseUUIDPipe } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { DeleteMealItemUseCase } from "@/domain/application/use-cases/delete-meal-item";
 import { Controller, Delete, HttpCode, Param } from "@nestjs/common";
@@ -11,7 +13,8 @@ export class DeleteMealItemController {
 
   @Delete()
   @HttpCode(204)
-  async handle(@Param('mealItemId') mealItemId: string) {
-    await this.deleteMealItem.execute({ mealItemId });
+  async handle(@Param('mealItemId', ParseUUIDPipe) mealItemId: string) {
+    const result = await this.deleteMealItem.execute({ mealItemId });
+    if (result.isLeft()) throw new NotFoundException(result.value.message);
   }
 }

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "dev": { "cache": false, "persistent": true, "passThroughEnv": ["DATABASE_URL", "PORT", "JWT_PRIVATE_KEY", "JWT_PRIVATE_KEY_PASSPHRASE", "JWT_PUBLIC_KEY", "CORS_ORIGINS", "VITE_*"] },
+    "build": { "dependsOn": ["^build"], "outputs": ["dist/**"], "inputs": ["$TURBO_DEFAULT$", ".env", ".env.*"], "env": ["VITE_*"] },
+    "lint": { "cache": false },
+    "test": { "cache": false },
+    "test:e2e": { "cache": false, "passThroughEnv": ["DATABASE_URL", "PORT", "JWT_PRIVATE_KEY", "JWT_PRIVATE_KEY_PASSPHRASE", "JWT_PUBLIC_KEY", "CORS_ORIGINS"] }
+  }
+}

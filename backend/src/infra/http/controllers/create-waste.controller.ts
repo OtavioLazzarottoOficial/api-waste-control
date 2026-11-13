@@ -1,14 +1,15 @@
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
-import { Body, Controller, HttpCode, Post } from "@nestjs/common";
+import { BadRequestException, Body, Controller, HttpCode, Post } from "@nestjs/common";
 import z from "zod";
 import { ZodValidationPipe } from "../pipes/zod-validation-pipe";
 import { ReasonType as PrismaReasonType } from "@prisma/client";
 import { CreateWasteUseCase } from "@/domain/application/use-cases/create-waste";
 import { ReasonType } from "@/domain/enterprise/entities/waste";
+import { isValidQuantity } from '@/domain/enterprise/entities/quantity';
 
 const createWasteBodySchema = z.object({
   mealItemId: z.string().uuid(),
-  quantity: z.number(),
+  quantity: z.number().refine(isValidQuantity),
   reason: z.enum(PrismaReasonType),
 });
 
@@ -27,10 +28,11 @@ export class CreateWasteController {
   async handle(@Body(bodyValidationPipe) body: CreateWasteBodySchema) {
     const { mealItemId, quantity, reason } = body;
 
-    await this.createWaste.execute({
+    const result = await this.createWaste.execute({
       mealItemId,
       quantity,
       reason: reason as ReasonType,
     });
+    if (result.isLeft()) throw new BadRequestException(result.value.message);
   }
 }

@@ -10,16 +10,19 @@ import { formatDateTime } from "../helpers/convertDate";
 import { Button } from "../components/button/button";
 import { Input } from "../components/input/input";
 import { Select } from "../components/select/select";
+import { formatWeight, isValidQuantity } from "../helpers/quantity";
+import { notifyError } from "../helpers/notifications";
+import { ReasonType } from "../schemas/wasteFormZodSchema";
 
 function WastePage() {
-  const { data: wastes, isLoading } = useFetchWastes();
-  const { data: meals } = useFetchMeals();
+  const { data: wastes, isLoading, isError } = useFetchWastes();
+  const { data: meals, isError: mealsError } = useFetchMeals();
   const { mutate: deleteWaste } = useDeleteWaste();
   const { mutate: editWaste } = useEditWaste();
 
   const [editingWasteId, setEditingWasteId] = useState<string | null>(null);
   const [editQuantity, setEditQuantity] = useState<number>(0);
-  const [editReason, setEditReason] = useState<string>("");
+  const [editReason, setEditReason] = useState<Waste["reason"]>(ReasonType.LEFTOVER);
 
   // Filtro por data e paginação
   const [startDate, setStartDate] = useState<string>("");
@@ -75,16 +78,17 @@ function WastePage() {
   const handleSaveEdit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingWasteId) return;
+    if (!isValidQuantity(editQuantity)) { notifyError("Informe uma quantidade válida com até duas casas decimais."); return; }
     editWaste({
       id: editingWasteId,
       data: {
         quantity: editQuantity,
-        reason: editReason as any,
+        reason: editReason,
       },
-    });
-    setEditingWasteId(null);
+    }, { onSuccess: () => setEditingWasteId(null) });
   };
 
+  if (isError || mealsError) return <div className="flex flex-col px-4 sm:px-12 lg:px-24 pt-10 sm:pt-14">Não foi possível carregar os desperdícios.</div>;
   return (
     <div className="flex flex-col px-4 sm:px-12 lg:px-24 pt-10 sm:pt-14">
       <h2 className="text-2xl font-bold mb-6">Registros de Desperdício</h2>
@@ -170,6 +174,7 @@ function WastePage() {
                     <Input
                       label="Quantidade (g)"
                       type="number"
+                      step="0.01"
                       value={editQuantity}
                       onChange={(e) => setEditQuantity(Number(e.target.value))}
                     />
@@ -181,7 +186,7 @@ function WastePage() {
                         { value: "ITSPOILED", label: "Estragou" },
                         { value: "ERROR_PREPARATION", label: "Erro no Preparo" },
                       ]}
-                      onChange={(e) => setEditReason(e.target.value)}
+                      onChange={(e) => setEditReason(e.target.value as Waste["reason"])}
                     />
                     <div className="flex gap-2">
                       <Button type="submit" color="bg-green-500">
@@ -227,7 +232,7 @@ function WastePage() {
 
                     <div className="flex flex-row items-center gap-4 self-end sm:self-auto">
                       <span className="text-sm font-bold text-red-600 mr-2">
-                        -{waste.quantity}g
+                        {formatWeight(waste.quantity)}
                       </span>
                       <Button
                         type="button"
@@ -262,8 +267,7 @@ function WastePage() {
                   type="button"
                   onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
                   disabled={currentPage === 1}
-                  color="bg-slate-800"
-                  className="!h-9 !py-1 text-sm font-semibold text-white px-4 rounded-lg cursor-pointer"
+                  className="!h-9 !py-1 text-sm font-semibold text-white px-4 rounded-lg enabled:hover:bg-orange-600"
                 >
                   Anterior
                 </Button>
@@ -274,8 +278,7 @@ function WastePage() {
                   type="button"
                   onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
                   disabled={currentPage === totalPages}
-                  color="bg-slate-800"
-                  className="!h-9 !py-1 text-sm font-semibold text-white px-4 rounded-lg cursor-pointer"
+                  className="!h-9 !py-1 text-sm font-semibold text-white px-4 rounded-lg enabled:hover:bg-orange-600"
                 >
                   Próximo
                 </Button>

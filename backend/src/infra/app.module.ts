@@ -4,6 +4,8 @@ import { envSchema } from './env/env';
 import { AuthModule } from './auth/auth.module';
 import { HttpModule } from './http/http.module';
 import { EnvModule } from './env/env.module';
+import { APP_FILTER } from '@nestjs/core';
+import { PrismaExceptionFilter } from './http/prisma-exception.filter';
 
 @Module({
   imports: [
@@ -15,5 +17,6 @@ import { EnvModule } from './env/env.module';
     HttpModule,
     EnvModule,
   ],
+  providers: [{ provide: APP_FILTER, useClass: PrismaExceptionFilter }],
 })
 export class AppModule {}

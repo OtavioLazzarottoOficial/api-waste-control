@@ -38,15 +38,15 @@ export class PdfKitGenerator implements PdfGenerator {
         doc.moveDown();
 
         // 2. Período e data de geração
-        const startDateStr = options.startDate.toLocaleDateString('pt-BR');
-        const endDateStr = options.endDate.toLocaleDateString('pt-BR');
+        const startDateStr = options.startDate.toLocaleDateString('pt-BR', { timeZone: 'UTC' });
+        const endDateStr = options.endDate.toLocaleDateString('pt-BR', { timeZone: 'UTC' });
         const genDateStr = new Date().toLocaleString('pt-BR');
 
         doc
           .fillColor('#4b5563')
           .fontSize(10)
           .font('Helvetica')
-          .text(`Período: ${startDateStr} a ${endDateStr}`);
+          .text(`Período de registro (UTC): ${startDateStr} a ${endDateStr}`);
         doc.text(`Gerado em: ${genDateStr}`);
         doc.moveDown();
 

@@ -1,3 +1,4 @@
+import { apiErrorMessage } from '../helpers/apiError';
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../helpers/api";
 import { notifyError, notifySuccess } from "../helpers/notifications";
@@ -21,8 +22,8 @@ export function useDeleteMeal() {
             queryClient.invalidateQueries({ queryKey: ["meals"] });
             notifySuccess("Refeição removida com sucesso.");
         },
-        onError: () => {
-            notifyError("Erro ao remover refeição. Tente novamente.");
+        onError: (error) => {
+            notifyError(apiErrorMessage(error, "Erro ao remover refeição. Tente novamente."));
         },
     });
 }

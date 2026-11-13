@@ -43,10 +43,10 @@ export function Cardapio() {
   const [enabledItems, setEnabledItems] = useState<{ [id: string]: boolean }>({});
   const [customNames, setCustomNames] = useState<{ [id: string]: string }>({});
 
-  const { data: meals, isLoading: isLoadingMeals } = useFetchMeals();
-  const { data: categories } = useFetchCategories();
-  const { data: foods } = useFetchFoods();
-  const { data: mealDetails, isLoading: isLoadingDetails } = useGetItemMealById(selectedMealId);
+  const { data: meals, isLoading: isLoadingMeals, isError: mealsError } = useFetchMeals();
+  const { data: categories, isError: categoriesError } = useFetchCategories();
+  const { data: foods, isError: foodsError } = useFetchFoods();
+  const { data: mealDetails, isLoading: isLoadingDetails, isError: detailsError } = useGetItemMealById(selectedMealId);
 
   // Map of category ID -> Name
   const categoriesMap = React.useMemo(() => {
@@ -295,6 +295,7 @@ export function Cardapio() {
     );
   };
 
+  if (mealsError || categoriesError || foodsError || detailsError) return <div className="flex flex-col px-4 sm:px-12 lg:px-24 pt-10 sm:pt-14">Não foi possível carregar o cardápio.</div>;
   return (
     <div className="flex flex-col px-4 sm:px-12 lg:px-24 pt-10 sm:pt-14">
       {/* Optimized CSS Injection for perfect printing */}

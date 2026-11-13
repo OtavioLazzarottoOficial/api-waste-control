@@ -29,6 +29,7 @@ describe('Authenticate (E2E)', () => {
         email: 'otavio01@test.com',
         password: await hash('123456', 8),
         roles: 'EMPLOYEE',
+        active: true,
       },
     });
 

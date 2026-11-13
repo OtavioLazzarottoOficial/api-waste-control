@@ -1,3 +1,4 @@
+import { ParseUUIDPipe } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { BadRequestException, Body, Controller, HttpCode, Param, Post, Put } from "@nestjs/common";
 import z from "zod";
@@ -5,11 +6,14 @@ import { ZodValidationPipe } from "../pipes/zod-validation-pipe";
 import { ReasonType as PrismaReasonType } from "@prisma/client";
 import { ReasonType } from "@/domain/enterprise/entities/waste";
 import { EditWasteUseCase } from "@/domain/application/use-cases/edit-waste";
+import { isValidQuantity } from '@/domain/enterprise/entities/quantity';
+import { ResourceNotFoundError } from '@/core/erros/errors/resource-not-found-error';
+import { NotFoundException } from '@nestjs/common';
 
 
 const editWasteBodySchema = z.object({
     mealItemId: z.uuid().optional(),
-    quantity: z.number().optional(),
+    quantity: z.number().refine(isValidQuantity).optional(),
     reason: z.enum(PrismaReasonType).optional(),
 })
 
@@ -28,7 +32,7 @@ export class EditWasteController {
     @HttpCode(204)
     async handle(
         @Body(BodyValidationPipe) body : EditWasteBodySchema,
-        @Param('id') wasteId: string
+        @Param('id', ParseUUIDPipe) wasteId: string
     ) {
         const 
         {
@@ -45,7 +49,8 @@ export class EditWasteController {
         })
 
         if(result.isLeft()) {
-            throw new BadRequestException()
+            if (result.value instanceof ResourceNotFoundError) throw new NotFoundException(result.value.message);
+            throw new BadRequestException(result.value.message)
         }
     }
 }

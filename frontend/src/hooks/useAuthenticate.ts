@@ -16,9 +16,9 @@ export function useAuthenticate() {
 
   return useMutation<string, AxiosError<{ message?: string; error?: string }>, Authenticate>({
     mutationFn: auth,
-    onSuccess: (access_token) => {
-      login(access_token); // contexto cuida do resto
-      notifySuccess("Login realizado com sucesso.");
+    onSuccess: async (access_token) => {
+      try { await login(access_token); notifySuccess("Login realizado com sucesso."); }
+      catch { notifyError("Não foi possível validar a sessão. Tente novamente."); }
     },
     onError: (error) => {
       console.error("Erro ao autenticar:", error?.message);

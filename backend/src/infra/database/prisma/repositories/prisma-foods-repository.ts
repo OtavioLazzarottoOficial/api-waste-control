@@ -51,9 +51,7 @@ export class PrismaFoodsRepository implements FoodsRepository {
       include: {
         category: true,
       },
-      orderBy: {
-        createdAt: 'desc',
-      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: 20,
       skip: (page - 1) * 20,
     });
