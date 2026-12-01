@@ -71,7 +71,11 @@ test("Cardápio semanal e gestão de usuários (RF20, RF01, RF03)", async ({ pag
   await expect(preview).toContainText(food);
   await expect(page.getByRole("button", { name: /Imprimir Cardápio/ })).toBeEnabled();
 
-  await page.goto("/usuarios");
+  // Gestão de usuários fica só no menu do nome do usuário (cabeçalho), não no menu lateral.
+  await expect(page.getByRole("navigation").getByRole("link", { name: "Usuários" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Admin E2E" }).click();
+  await page.getByRole("link", { name: "Gerenciar usuários" }).click();
+  await expect(page).toHaveURL(/\/usuarios/);
   const email = `func.${runId}@example.test`;
   await page.getByLabel("Nome").fill(`Funcionário ${runId}`);
   await page.getByLabel("E-mail").fill(email);

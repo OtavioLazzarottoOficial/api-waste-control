@@ -13,7 +13,7 @@
 - [x] 2.1 Adicionar `findMany(page)` e `countActiveAdmins()` ao `UsersRepository`, ao repositório Prisma e ao in-memory; verificar com `npx tsc --noEmit`
 - [x] 2.2 Criar casos de uso `FetchUsers`, `CreateUserByAdmin` (ativo, perfil escolhido), `DeactivateUser` e `ChangeUserRole` com as regras de "não agir sobre si mesmo" e "último administrador"; verificar com specs unitárias cobrindo sucesso, 404, autoação e último admin
 - [x] 2.3 Criar controllers `GET /accounts`, `POST /accounts/admin`, `PATCH /accounts/:id/deactivate` e `PATCH /accounts/:id/role` (somente ADMIN, validação Zod, sem expor senha), registrar no `HttpModule` e cobrir o acesso por perfil no teste de rotas; verificar com `npm test`
-- [x] 2.4 Substituir a tela `/cadastro` por uma tela "Usuários" (somente ADMIN no menu): lista com perfil e situação, ativar/desativar, alterar perfil, e formulário de criação com perfil; verificar com `npm run build` no frontend e uso manual
+- [x] 2.4 Substituir a tela `/cadastro` por uma tela "Usuários" (somente ADMIN, acessada pelo menu do nome do usuário no cabeçalho, não pelo menu lateral): lista com perfil e situação, ativar/desativar, alterar perfil, e formulário de criação com perfil; verificar com `npm run build` no frontend e uso manual
 - [x] 2.5 Criar `backend/scripts/create-user.cjs` (interativo ou por variáveis `USER_NAME`, `USER_EMAIL`, `USER_PASSWORD`, `USER_ROLE`, `CONFIRM=SIM`; upsert por e-mail com hash bcrypt) e os scripts `user:create` no backend e na raiz; verificar com teste `node --test` usando Prisma falso para criação, redefinição e dados inválidos
 - [x] 2.6 Documentar no README como criar usuário local e no Railway; verificar que o comando documentado corresponde ao `package.json`
 
