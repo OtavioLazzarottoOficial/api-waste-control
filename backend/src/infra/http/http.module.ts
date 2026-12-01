@@ -68,11 +68,30 @@ import { CurrentSessionController } from './controllers/current-session.controll
 import { RecordWasteController } from './controllers/record-waste.controller';
 import { FetchPendingUsersUseCase } from '@/domain/application/use-cases/fetch-pending-users';
 import { RecordWasteUseCase } from '@/domain/application/use-cases/record-waste';
+import { FetchUsersController } from './controllers/fetch-users.controller';
+import { CreateUserByAdminController } from './controllers/create-user-by-admin.controller';
+import { DeactivateUserController } from './controllers/deactivate-user.controller';
+import { ChangeUserRoleController } from './controllers/change-user-role.controller';
+import { FetchUsersUseCase } from '@/domain/application/use-cases/fetch-users';
+import { WeeklyMenusController } from './controllers/weekly-menus.controller';
+import {
+  AddMealToWeeklyMenuUseCase,
+  CreateWeeklyMenuUseCase,
+  DeleteWeeklyMenuUseCase,
+  EditWeeklyMenuUseCase,
+  FetchWeeklyMenusUseCase,
+  GetWeeklyMenuUseCase,
+  RemoveMealFromWeeklyMenuUseCase,
+} from '@/domain/application/use-cases/weekly-menu-use-cases';
+import { DeactivateUserUseCase } from '@/domain/application/use-cases/deactivate-user';
+import { ChangeUserRoleUseCase } from '@/domain/application/use-cases/change-user-role';
 
 @Module({
   imports: [DatabaseModule, CryptographyModule],
   controllers: [
     FetchPendingUsersController, CurrentSessionController, RecordWasteController,
+    WeeklyMenusController,
+    FetchUsersController, CreateUserByAdminController, DeactivateUserController, ChangeUserRoleController,
     ActivateUserController,
     CreateAccountController,
     AuthenticateController,
@@ -107,6 +126,9 @@ import { RecordWasteUseCase } from '@/domain/application/use-cases/record-waste'
 
   providers: [
     FetchPendingUsersUseCase, RecordWasteUseCase,
+    FetchUsersUseCase, DeactivateUserUseCase, ChangeUserRoleUseCase,
+    CreateWeeklyMenuUseCase, FetchWeeklyMenusUseCase, GetWeeklyMenuUseCase, EditWeeklyMenuUseCase,
+    DeleteWeeklyMenuUseCase, AddMealToWeeklyMenuUseCase, RemoveMealFromWeeklyMenuUseCase,
     ActivateUserUseCase,
     CreateCategoryUseCase,
     CreateFoodUseCase,

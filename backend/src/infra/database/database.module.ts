@@ -14,10 +14,13 @@ import { UsersRepository } from '@/domain/application/repositories/users-reposit
 import { WastesRepository } from '@/domain/application/repositories/wastes-repository';
 import { WasteRecorder } from '@/domain/application/services/waste-recorder';
 import { PrismaWasteRecorder } from './prisma/prisma-waste-recorder';
+import { WeeklyMenusRepository } from '@/domain/application/repositories/weekly-menus-repository';
+import { PrismaWeeklyMenusRepository } from './prisma/repositories/prisma-weekly-menus-repository';
 
 @Module({
   providers: [
     { provide: WasteRecorder, useClass: PrismaWasteRecorder },
+    { provide: WeeklyMenusRepository, useClass: PrismaWeeklyMenusRepository },
     PrismaService,
     {
       provide: CategoriesRepository,
@@ -46,6 +49,7 @@ import { PrismaWasteRecorder } from './prisma/prisma-waste-recorder';
   ],
   exports: [
     WasteRecorder,
+    WeeklyMenusRepository,
     PrismaService,
     CategoriesRepository,
     FoodsRepository,

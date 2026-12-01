@@ -4,7 +4,9 @@ import { TfiDashboard } from "react-icons/tfi";
 import { FaList } from "react-icons/fa";
 import { PiBowlFoodBold, PiKnife, PiBookOpen } from "react-icons/pi";
 import { RiDeleteBinLine } from "react-icons/ri";
-import { FiX } from "react-icons/fi";
+import { FiX, FiUsers } from "react-icons/fi";
+import { MdCalendarMonth } from "react-icons/md";
+import { useAuth } from "../contexts/auth-context";
 
 type NavBarProps = {
   onClose?: () => void;
@@ -12,14 +14,17 @@ type NavBarProps = {
 
 function NavBar({ onClose }: NavBarProps) {
   const { pathname } = useLocation();
+  const { user } = useAuth();
 
   const links = [
     { href: "/dashboard", label: "Dashboard", icon: TfiDashboard },
     { href: "/category", label: "Categorias", icon: FaList },
     { href: "/food", label: "Alimentos", icon: PiBowlFoodBold },
     { href: "/meals", label: "Refeições", icon: PiKnife },
+    { href: "/cardapio-semanal", label: "Cardápio semanal", icon: MdCalendarMonth },
     { href: "/cardapio", label: "Cardápio", icon: PiBookOpen },
     { href: "/waste", label: "Desperdício", icon: RiDeleteBinLine },
+    ...(user?.roles === "ADMIN" ? [{ href: "/usuarios", label: "Usuários", icon: FiUsers }] : []),
   ];
 
   return (

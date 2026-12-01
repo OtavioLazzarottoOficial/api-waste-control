@@ -22,7 +22,7 @@ describe("dashboard metrics", () => {
     expect(result.consumed).toBe(1250);
     expect(result.wasted).toBe(250);
     expect(result.byReason.map((entry) => [entry.count, entry.weight])).toEqual([[1, 200], [1, 50], [0, 0]]);
-    expect(result.byTurn.map((entry) => [entry.served, entry.wasted])).toEqual([[1000, 200], [500, 50]]);
+    expect(result.byTurn.map((entry) => [entry.served, entry.wasted])).toEqual([[500, 50], [1000, 200]]);
     expect(result.trend.map((entry) => entry.weight)).toEqual([200, 50]);
     expect(result.topFoods).toEqual([["Arroz", 200], ["Feijão", 50]]);
   });

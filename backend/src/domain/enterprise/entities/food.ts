@@ -3,7 +3,6 @@ import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Optional } from '@/core/types/optional';
 import { Category } from './category';
 
-
 export interface FoodProps {
   name: string;
   categoryId: UniqueEntityID;

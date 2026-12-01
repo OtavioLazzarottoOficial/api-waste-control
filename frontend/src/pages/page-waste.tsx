@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { turnLabel } from "../helpers/turns";
 import { MdOutlineEdit, MdOutlineErrorOutline } from "react-icons/md";
 import { AiOutlineDelete } from "react-icons/ai";
 import { useFetchWastes } from "../hooks/useFetchWastes";
@@ -48,7 +49,7 @@ function WastePage() {
         return {
           foodName: item.food?.name || "Alimento",
           mealDate: meal.date,
-          mealTurn: meal.turn === "DINNER" ? "Almoço" : "Jantar",
+          mealTurn: turnLabel(meal.turn),
         };
       }
     }

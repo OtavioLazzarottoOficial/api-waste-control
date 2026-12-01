@@ -23,9 +23,21 @@ Após aplicar as migrações, a primeira inicialização da API cadastra automat
 
 Com o PostgreSQL disponível, as migrações aplicadas e `DATABASE_URL` configurada em `backend/.env`, execute `npm run user` na raiz. O comando mostra o banco de destino sem credenciais, pede nome, e-mail e senha sem exibi-la e solicita confirmação antes de gravar. Ele cria um usuário ativo com papel `ADMIN` apenas se ainda não existir administrador nem usuário com o e-mail informado. A variável de ambiente `DATABASE_URL`, se já definida no terminal, tem prioridade sobre o arquivo `.env`; confira sempre o destino exibido antes de confirmar.
 
+### Criar usuário ou redefinir senha (sem precisar de administrador)
+
+`npm run user:create` (na raiz ou em `backend`) cria um usuário **ativo**, com perfil `ADMIN` ou `EMPLOYEE`, direto no banco de `DATABASE_URL`, mesmo que não exista nenhum usuário. Se o e-mail já existir, o comando redefine a senha, reativa a conta e aplica o perfil informado. Ele mostra o banco de destino, pede os dados (a senha não aparece) e só grava depois de você digitar `SIM`.
+
+Sem terminal interativo (por exemplo, no shell do Railway), informe tudo por variáveis:
+
+```bash
+USER_NAME="Fulano" USER_EMAIL="fulano@exemplo.com" USER_PASSWORD="senha-com-8+" USER_ROLE=ADMIN CONFIRM=SIM npm run user:create
+```
+
+Para usar contra a produção a partir do seu computador, copie a `DATABASE_URL` pública do Postgres no painel do Railway (serviço Postgres → *Connect*) e rode o comando com ela definida no terminal; confira o host exibido antes de confirmar.
+
 ### Acesso e ativação de contas
 
-Cadastro e login são públicos na API. O cadastro cria um funcionário inativo; o administrador pode consultar contas pendentes na tela de cadastro e ativá-las. A API disponibiliza `GET /accounts/pending` e `PATCH /accounts/{id}/activate` para esse fluxo. As operações comuns exigem conta ativa; o relatório, a listagem de contas pendentes e a ativação exigem papel `ADMIN`. Tokens duram uma hora e o estado e papel da conta são verificados em cada requisição; o frontend atualiza a sessão ao abrir a aplicação, ao retornar à janela e periodicamente. Uma conta inativa não tem acesso, mas um token ainda válido pode voltar a funcionar se a conta for reativada. Não há revogação individual de token nem logout no servidor. Tokens antigos sem expiração deixam de ser aceitos.
+Cadastro e login são públicos na API. O cadastro público cria um funcionário inativo. Na tela **Usuários** (só administradores) é possível listar todas as contas, criar usuários já ativos com o perfil escolhido, ativar, desativar e alterar o perfil. A API disponibiliza `GET /accounts`, `GET /accounts/pending`, `POST /accounts/admin`, `PATCH /accounts/{id}/activate`, `PATCH /accounts/{id}/deactivate` e `PATCH /accounts/{id}/role`. Um administrador não pode desativar nem rebaixar a própria conta, e o sistema recusa qualquer operação que o deixaria sem administrador ativo. As operações comuns exigem conta ativa; o relatório, a listagem de contas pendentes e a ativação exigem papel `ADMIN`. Tokens duram uma hora e o estado e papel da conta são verificados em cada requisição; o frontend atualiza a sessão ao abrir a aplicação, ao retornar à janela e periodicamente. Uma conta inativa não tem acesso, mas um token ainda válido pode voltar a funcionar se a conta for reativada. Não há revogação individual de token nem logout no servidor. Tokens antigos sem expiração deixam de ser aceitos.
 
 ### Banco, relatórios e testes do backend
 
@@ -36,6 +48,15 @@ Nomes de categoria e alimento são únicos por comparação exata, diferenciando
 Em `backend`, execute `npm test` para os testes unitários, `npm run test:admin` para o script de administrador e `npm run test:e2e` para os testes HTTP e de persistência. Os E2E exigem PostgreSQL **exclusivo para testes**, `DATABASE_URL` apontando para ele, as chaves JWT configuradas e permissão para criar e remover schemas; cada suíte aplica as migrações em um schema temporário. Nunca aponte os testes para produção. O Swagger continua disponível em `/api` sem gravar arquivo no início da aplicação.
 
 O frontend usa `GET /sessions/me` para consultar o papel atual e `POST /wastes/record` para registrar um desperdício e reduzir a quantidade consumida na mesma transação. A quantidade registrada não pode ultrapassar o saldo disponível. Execute `npm test`, `npm run lint` e `npm run build` em `frontend` para verificar a aplicação. O frontend e o backend atualizados devem ser publicados em conjunto, pois o frontend depende dessas rotas novas. As listagens carregam as páginas existentes para não limitar os indicadores aos 20 primeiros resultados; para grandes volumes, substitua esse carregamento por consultas agregadas e paginação no servidor.
+
+### Testes E2E de interface (Playwright)
+
+Os testes em `frontend/e2e` reproduzem as três tarefas do protocolo de usabilidade do TCC (login e cadastros base; refeição, item servido e desperdício; consulta no dashboard) e um cenário do cardápio semanal e da gestão de usuários. Eles usam a interface real no Chromium e gravam dados, então rode **somente contra um banco de teste**:
+
+1. Suba o PostgreSQL de teste, aplique as migrações (`npx prisma migrate deploy` em `backend`) e crie um administrador de teste com `npm run user:create`.
+2. Inicie a API (`npm run start --workspace backend`) e o frontend (`npm run dev --workspace frontend`) apontando para esse banco.
+3. Na primeira vez, instale o navegador: `npx playwright install chromium` (em `frontend`).
+4. Em `frontend`, execute: `E2E_EMAIL=<email> E2E_PASSWORD=<senha> npm run test:e2e:ui`. Use `E2E_BASE_URL` se o frontend não estiver em `http://localhost:5173`.
 
 ## Publicação existente
 

@@ -1,10 +1,11 @@
-import { UniqueEntityID } from '@/core/entities/unique-entity-id';
-import { ReasonType, Waste } from '@/domain/enterprise/entities/waste';
-import { WastesRepository } from '../repositories/wastes-repository';
+import { ReasonType } from '@/domain/enterprise/entities/waste';
 import { Injectable } from '@nestjs/common';
 import { Either, left, right } from '@/core/either';
 import { isValidQuantity } from '@/domain/enterprise/entities/quantity';
 import { InvalidQuantityError } from './errors/invalid-quantity-error';
+import { WasteRecorder } from '../services/waste-recorder';
+import { ResourceNotFoundError } from '@/core/erros/errors/resource-not-found-error';
+import { InsufficientQuantityError } from './errors/insufficient-quantity-error';
 
 interface CreateWasteUseCaseRequest {
   mealItemId: string;
@@ -13,32 +14,29 @@ interface CreateWasteUseCaseRequest {
 }
 
 type CreateWasteUseCaseResponse = Either<
-  InvalidQuantityError,
-  {
-    waste: Waste;
-  }
+  InvalidQuantityError | ResourceNotFoundError | InsufficientQuantityError,
+  {}
 >;
 
+/** Endpoint legado `POST /wastes`: aplica a mesma regra de saldo de `POST /wastes/record`. */
 @Injectable()
 export class CreateWasteUseCase {
-  constructor(private wastesRepository: WastesRepository) {}
+  constructor(private wasteRecorder: WasteRecorder) {}
 
   async execute({
     mealItemId,
     quantity,
     reason,
   }: CreateWasteUseCaseRequest): Promise<CreateWasteUseCaseResponse> {
-    if (!isValidQuantity(quantity)) return left(new InvalidQuantityError());
-    const waste = Waste.create({
+    if (!isValidQuantity(quantity) || quantity <= 0)
+      return left(new InvalidQuantityError());
+    const result = await this.wasteRecorder.record(
+      mealItemId,
       quantity,
-      mealItemId: new UniqueEntityID(mealItemId),
       reason,
-    });
-
-    await this.wastesRepository.create(waste);
-
-    return right({
-      waste,
-    });
+    );
+    if (result === 'missing') return left(new ResourceNotFoundError());
+    if (result === 'insufficient') return left(new InsufficientQuantityError());
+    return right({});
   }
 }

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { turnLabel } from "../helpers/turns";
 import { useFetchMeals } from "../hooks/useFetchMeals";
 import { useFetchCategories } from "../hooks/useFetchCategories";
 import { useGetItemMealById } from "../hooks/useGetItemMealById";
@@ -112,7 +113,7 @@ export function Cardapio() {
     const meal = meals?.find((m) => m.id === mealId);
     if (meal) {
       const formattedDate = formatDate(meal.date);
-      const turnText = meal.turn === "DINNER" ? "Almoço" : "Jantar";
+      const turnText = turnLabel(meal.turn);
       setMenuTitle(`CARDÁPIO - ${turnText.toUpperCase()}`);
       setMenuSubtitle(`${turnText} • ${formattedDate}`);
     } else {
@@ -129,7 +130,7 @@ export function Cardapio() {
   const mealOptions = [
     { label: "Selecione uma refeição...", value: "" },
     ...(meals?.map((m) => ({
-      label: `${formatDate(m.date)} - ${m.turn === "DINNER" ? "Almoço" : "Jantar"}`,
+      label: `${formatDate(m.date)} - ${turnLabel(m.turn)}`,
       value: m.id || "",
     })) || []),
   ];

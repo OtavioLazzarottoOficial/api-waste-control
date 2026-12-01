@@ -48,7 +48,7 @@ export class CreateUserUseCase {
       email,
       password: hashedPassword,
       roles,
-      active: false,
+      active: active ?? false,
     });
 
     await this.usersRepository.create(user);

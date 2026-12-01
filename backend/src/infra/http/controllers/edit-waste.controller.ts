@@ -8,7 +8,8 @@ import { ReasonType } from "@/domain/enterprise/entities/waste";
 import { EditWasteUseCase } from "@/domain/application/use-cases/edit-waste";
 import { isValidQuantity } from '@/domain/enterprise/entities/quantity';
 import { ResourceNotFoundError } from '@/core/erros/errors/resource-not-found-error';
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
+import { InsufficientQuantityError } from '@/domain/application/use-cases/errors/insufficient-quantity-error';
 
 
 const editWasteBodySchema = z.object({
@@ -50,6 +51,7 @@ export class EditWasteController {
 
         if(result.isLeft()) {
             if (result.value instanceof ResourceNotFoundError) throw new NotFoundException(result.value.message);
+            if (result.value instanceof InsufficientQuantityError) throw new ConflictException(result.value.message);
             throw new BadRequestException(result.value.message)
         }
     }

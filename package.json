@@ -11,6 +11,7 @@
     "dev:apps": "turbo run dev",
     "jwt:keys": "node scripts/generate-jwt-keys.mjs",
     "user": "node backend/scripts/create-first-admin.cjs",
+    "user:create": "node backend/scripts/create-user.cjs",
     "build": "turbo run build",
     "lint": "turbo run lint",
     "test": "turbo run test",

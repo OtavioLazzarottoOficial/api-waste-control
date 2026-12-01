@@ -72,7 +72,7 @@ describe('Delete a waste (E2E)', () => {
 
     const waste = await db.waste.create({
       data: PrismaWasteMapper.toPrisma(
-        makeWaste({ mealItemId: new UniqueEntityID(mealItem.id) }),
+        makeWaste({ mealItemId: new UniqueEntityID(mealItem.id), quantity: 20 }),
       ),
     });
 
@@ -90,5 +90,8 @@ describe('Delete a waste (E2E)', () => {
     });
 
     expect(wasteOnDatabase).toBeNull();
+
+    const itemOnDatabase = await db.mealItem.findUnique({ where: { id: mealItem.id } });
+    expect(itemOnDatabase?.quantityConsumed.toNumber()).toBe(70);
   });
 });

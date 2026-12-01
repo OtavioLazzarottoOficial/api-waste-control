@@ -51,6 +51,11 @@ export class User extends Entity<UserProps> {
     this.touch();
   }
 
+  changeRole(role: Roles) {
+    this.props.roles = role;
+    this.touch();
+  }
+
   activate() {
     this.props.active = true;
     this.touch();

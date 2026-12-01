@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import Login from "./pages/login";
 import Dashboard from "./pages/page-dashboard";
 import LayoutMain from "./pages/layout-main";
@@ -8,7 +8,8 @@ import Waste from "./pages/page-waste";
 import Meal from "./pages/page-meal";
 import FoodDetails from "./pages/page-details-food";
 import Cardapio from "./pages/page-menu";
-import SignUp from "./pages/page-signup";
+import Users from "./pages/page-users";
+import WeeklyMenu from "./pages/page-weekly-menu";
 import { AuthProvider } from "./contexts/auth-context";
 import { PrivateRoute } from "./components/private-route";
 
@@ -27,7 +28,9 @@ function App() {
               <Route path="/waste" element={<Waste />} />
               <Route path="/food-details/:mealId" element={<FoodDetails />} />
               <Route path="/cardapio" element={<Cardapio />} />
-              <Route path="/cadastro" element={<SignUp />} />
+              <Route path="/cardapio-semanal" element={<WeeklyMenu />} />
+              <Route path="/usuarios" element={<Users />} />
+              <Route path="/cadastro" element={<Navigate to="/usuarios" replace />} />
             </Route>
           </Route>
         </Routes>

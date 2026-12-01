@@ -74,7 +74,8 @@ describe('Edit Waste (E2E)', () => {
     const waste = await db.waste.create({
       data: PrismaWasteMapper.toPrisma(
         makeWaste({
-         mealItemId:  new UniqueEntityID(mealItem.id)
+         mealItemId:  new UniqueEntityID(mealItem.id),
+         quantity: 10,
         }),
       ),
     });
@@ -96,5 +97,19 @@ describe('Edit Waste (E2E)', () => {
     });
 
     expect(wasteOnDatabase?.quantity.toNumber()).toBe(20);
+    const itemOnDatabase = await db.mealItem.findUnique({ where: { id: mealItem.id } });
+    expect(itemOnDatabase?.quantityConsumed.toNumber()).toBe(40);
+
+    const tooMuch = await request(app.getHttpServer())
+      .put(`/wastes/${waste.id}`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({ quantity: 100 });
+    expect(tooMuch.statusCode).toBe(409);
+
+    const otherItem = await request(app.getHttpServer())
+      .put(`/wastes/${waste.id}`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({ mealItemId: '00000000-0000-4000-8000-000000000000', quantity: 1 });
+    expect(otherItem.statusCode).toBe(400);
   });
 });

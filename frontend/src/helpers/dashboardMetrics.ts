@@ -28,7 +28,7 @@ export function periodMetrics(meals: Meal[], wastes: Waste[], start: string, end
     const food = items.get(waste.mealItemId)!.food;
     foodWeights.set(food, (foodWeights.get(food) ?? 0) + Number(waste.quantity));
   }
-  const byTurn = (["DINNER", "AFTERNOON"] as const).map((turn) => {
+  const byTurn = (["AFTERNOON", "DINNER"] as const).map((turn) => {
     const turnMeals = selectedMeals.filter((meal) => meal.turn === turn);
     const turnServed = turnMeals.reduce((sum, meal) => sum + (meal.mealItems ?? []).reduce((n, item) => n + Number(item.quantityServed), 0), 0);
     const turnWaste = selectedWastes.filter((waste) => items.get(waste.mealItemId)?.meal.turn === turn).reduce((n, waste) => n + Number(waste.quantity), 0);

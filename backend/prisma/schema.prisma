@@ -24,15 +24,16 @@ enum ReasonType {
 }
 
 model User {
-  id        String    @id @default(uuid())
-  name      String
-  email     String    @unique
-  password  String
-  active    Boolean   @default(false)
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime? @updatedAt @map("updated_at")
-  roles     RolesType
-  meals     Meal[]
+  id          String       @id @default(uuid())
+  name        String
+  email       String       @unique
+  password    String
+  active      Boolean      @default(false)
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime?    @updatedAt @map("updated_at")
+  roles       RolesType
+  meals       Meal[]
+  weeklyMenus WeeklyMenu[]
 
   @@map("users")
 }
@@ -68,8 +69,9 @@ model Meal {
   updatedAt DateTime? @updatedAt @map("updated_at")
   userId    String    @map("user_id")
 
-  user      User       @relation(fields: [userId], references: [id])
-  mealItems MealItem[]
+  user              User              @relation(fields: [userId], references: [id])
+  mealItems         MealItem[]
+  weeklyMenuEntries WeeklyMenuEntry[]
 
   @@map("meals")
 }
@@ -102,4 +104,33 @@ model Waste {
 
   @@index([createdAt(sort: Desc), id(sort: Desc)], map: "wastes_created_at_id_idx")
   @@map("wastes")
+}
+
+model WeeklyMenu {
+  id        String    @id @default(uuid())
+  weekStart DateTime  @unique @map("week_start") @db.Date
+  title     String?
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime? @updatedAt @map("updated_at")
+  userId    String    @map("user_id")
+
+  user    User              @relation(fields: [userId], references: [id])
+  entries WeeklyMenuEntry[]
+
+  @@map("weekly_menus")
+}
+
+model WeeklyMenuEntry {
+  id           String   @id @default(uuid())
+  weeklyMenuId String   @map("weekly_menu_id")
+  mealId       String   @map("meal_id")
+  weekday      Int
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  weeklyMenu WeeklyMenu @relation(fields: [weeklyMenuId], references: [id], onDelete: Cascade)
+  meal       Meal       @relation(fields: [mealId], references: [id], onDelete: Cascade)
+
+  @@unique([weeklyMenuId, mealId])
+  @@index([mealId])
+  @@map("weekly_menu_entries")
 }

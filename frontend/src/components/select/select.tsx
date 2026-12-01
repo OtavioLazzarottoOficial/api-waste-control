@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 type Option = { label: string; value: string };
 
 type SelectProps = {
@@ -8,11 +10,14 @@ type SelectProps = {
 } & React.SelectHTMLAttributes<HTMLSelectElement>;
 
 export const Select = ({ label, options, error, disabled, className, ...props }: SelectProps) => {
+  const generatedId = useId();
+  const selectId = props.id ?? generatedId;
   return (
     <div className="flex flex-col gap-2">
-      {label && <label className="text-sm font-medium text-slate-700">{label}</label>}
+      {label && <label htmlFor={selectId} className="text-sm font-medium text-slate-700">{label}</label>}
       <div className="relative">
         <select
+          id={selectId}
           className={`appearance-none w-full rounded-lg border px-3 py-2 pr-10 text-sm transition-colors duration-200 ${
             error ? "border-red-500" : "border-slate-300"
           } ${disabled ? "bg-slate-100 text-slate-400 cursor-not-allowed" : "bg-white text-slate-900 hover:border-slate-400"} focus:border-orange-400 focus:ring-2 focus:ring-orange-200 focus:outline-none ${className || ""}`}

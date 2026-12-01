@@ -1,4 +1,5 @@
 import { Button } from "../components/button/button";
+import { turnLabel } from "../helpers/turns";
 import { Input } from "../components/input/input";
 import { Select } from "../components/select/select";
 
@@ -127,7 +128,7 @@ function FoodDetails() {
           <h2 className="text-2xl font-bold">Detalhes da Refeição</h2>
           <p className="text-sm text-gray-500">
             {detailsMeal?.date ? formatDate(detailsMeal.date) : ""} - Turno:{" "}
-            {detailsMeal?.turn === "DINNER" ? "Almoço" : "Jantar"}
+            {turnLabel(detailsMeal?.turn)}
           </p>
         </div>
       </div>

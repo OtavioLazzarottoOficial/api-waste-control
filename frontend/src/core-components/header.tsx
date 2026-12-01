@@ -54,11 +54,11 @@ function Header({ onMenuToggle }: HeaderProps) {
             {isDropdownOpen && (
               <div className="absolute right-0 mt-2 w-48 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl z-10">
                 <Link
-                  to="/cadastro"
+                  to="/usuarios"
                   onClick={closeDropdown}
                   className="block px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
                 >
-                  Cadastrar usuário
+                  Gerenciar usuários
                 </Link>
               </div>
             )}

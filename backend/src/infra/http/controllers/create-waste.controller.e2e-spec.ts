@@ -86,5 +86,13 @@ describe('Create Waste (E2E)', () => {
     });
 
     expect(wasteOnDatabase).toBeTruthy();
+    const itemOnDatabase = await db.mealItem.findUnique({ where: { id: mealItem.id } });
+    expect(itemOnDatabase?.quantityConsumed.toNumber()).toBe(40);
+
+    const tooMuch = await request(app.getHttpServer())
+      .post('/wastes')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({ mealItemId: mealItem.id, quantity: 41, reason: 'LEFTOVER' });
+    expect(tooMuch.statusCode).toBe(409);
   });
 });

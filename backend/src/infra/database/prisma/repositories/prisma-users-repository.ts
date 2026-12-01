@@ -13,6 +13,15 @@ export class PrismaUsersRepository implements UsersRepository {
     return users.map(PrismaUserMapper.toDomain);
   }
 
+  async findMany(page: number): Promise<User[]> {
+    const users = await this.prisma.user.findMany({ orderBy: [{ name: 'asc' }, { id: 'asc' }], take: 20, skip: (page - 1) * 20 });
+    return users.map(PrismaUserMapper.toDomain);
+  }
+
+  async countActiveAdmins(): Promise<number> {
+    return this.prisma.user.count({ where: { roles: 'ADMIN', active: true } });
+  }
+
   async findById(id: string): Promise<User | null> {
     const user = await this.prisma.user.findUnique({ where: { id } });
     return user ? PrismaUserMapper.toDomain(user) : null;

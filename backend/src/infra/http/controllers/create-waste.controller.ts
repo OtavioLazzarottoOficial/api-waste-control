@@ -1,5 +1,7 @@
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
-import { BadRequestException, Body, Controller, HttpCode, Post } from "@nestjs/common";
+import { BadRequestException, Body, ConflictException, Controller, HttpCode, NotFoundException, Post } from "@nestjs/common";
+import { ResourceNotFoundError } from '@/core/erros/errors/resource-not-found-error';
+import { InsufficientQuantityError } from '@/domain/application/use-cases/errors/insufficient-quantity-error';
 import z from "zod";
 import { ZodValidationPipe } from "../pipes/zod-validation-pipe";
 import { ReasonType as PrismaReasonType } from "@prisma/client";
@@ -33,6 +35,10 @@ export class CreateWasteController {
       quantity,
       reason: reason as ReasonType,
     });
-    if (result.isLeft()) throw new BadRequestException(result.value.message);
+    if (result.isLeft()) {
+      if (result.value instanceof ResourceNotFoundError) throw new NotFoundException('Item da refeição não encontrado.');
+      if (result.value instanceof InsufficientQuantityError) throw new ConflictException(result.value.message);
+      throw new BadRequestException(result.value.message);
+    }
   }
 }

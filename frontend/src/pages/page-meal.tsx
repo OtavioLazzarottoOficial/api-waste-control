@@ -18,6 +18,7 @@ import { useDeleteMeal } from "../hooks/useDeleteMeal";
 import { useState } from "react";
 import { useEditMeal } from "../hooks/useEditMeal";
 import { Select } from "../components/select/select";
+import { TURN_OPTIONS } from "../helpers/turns";
 
 function Meal() {
   const [enableEditing, setEnableEditing] = useState<boolean>(false);
@@ -85,11 +86,7 @@ function Meal() {
             <div className="w-full sm:w-52">
               <Select
                 label="Turno"
-                options={[
-                  { value: "", label: "Selecione o turno" },
-                  { value: "DINNER", label: "Almoço" },
-                  { value: "AFTERNOON", label: "Jantar" },
-                ]}
+                options={[{ value: "", label: "Selecione o turno" }, ...TURN_OPTIONS]}
                 {...register("turn")}
                 disabled={isAdding || isEditing}
                 error={errors.turn?.message}
@@ -180,7 +177,7 @@ function Meal() {
                     </div>
 
                     <div className="flex items-center">
-                      {meal.turn === "DINNER" ? (
+                      {meal.turn === "AFTERNOON" ? (
                         <span className="inline-flex items-center gap-1.5 text-xs bg-amber-50 text-amber-800 border border-amber-200/60 px-2 py-0.5 rounded-md font-medium">
                           <FiSun className="w-3.5 h-3.5" />
                           Almoço
