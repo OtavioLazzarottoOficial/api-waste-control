@@ -62,6 +62,15 @@ test("Cardápio semanal e gestão de usuários (RF20, RF01, RF03)", async ({ pag
   await tuesday.getByRole("button", { name: "Adicionar" }).click();
   await expect(tuesday.getByText(food)).toBeVisible();
 
+  // Impressão integrada: abre a tela de impressão já com a semana selecionada.
+  await page.getByRole("button", { name: "Imprimir" }).click();
+  await expect(page).toHaveURL(/\/cardapio\?semana=/);
+  await expect(page.getByLabel("1. O que deseja imprimir?")).toHaveValue("week");
+  const preview = page.getByTestId("print-day-1").first();
+  await expect(preview).toContainText("Terça-feira");
+  await expect(preview).toContainText(food);
+  await expect(page.getByRole("button", { name: /Imprimir Cardápio/ })).toBeEnabled();
+
   await page.goto("/usuarios");
   const email = `func.${runId}@example.test`;
   await page.getByLabel("Nome").fill(`Funcionário ${runId}`);

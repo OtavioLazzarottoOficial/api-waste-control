@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { FaPrint } from "react-icons/fa";
 import { Button } from "../components/button/button";
 import { Input } from "../components/input/input";
 import { Select } from "../components/select/select";
@@ -20,6 +21,7 @@ import type { WeeklyMenuDay } from "../models/weekly-menu.model";
 const today = () => new Date().toISOString().slice(0, 10);
 
 function WeeklyMenu() {
+  const navigate = useNavigate();
   const { data: menus, isLoading: isLoadingMenus, isError: menusError } = useFetchWeeklyMenus();
   const { data: meals } = useFetchMeals();
   const [selectedId, setSelectedId] = useState("");
@@ -57,7 +59,10 @@ function WeeklyMenu() {
 
   return (
     <div className="flex flex-col px-4 sm:px-8 lg:px-12 pt-10 sm:pt-14 pb-10 gap-4">
-      <h2 className="text-2xl font-bold">Cardápio semanal</h2>
+      <div>
+        <h2 className="text-2xl font-bold">Cardápio semanal</h2>
+        <p className="text-sm text-slate-600 mt-1">Monte a semana associando as refeições a cada dia. Para imprimir, use o botão "Imprimir".</p>
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="bg-white/50 rounded-xl shadow-md p-6 flex flex-col gap-4">
@@ -102,6 +107,9 @@ function WeeklyMenu() {
               </div>
               <Button type="button" onClick={() => editMenu.mutate({ id: menu.id, title: title.trim() || null })} disabled={editMenu.isPending}>
                 Salvar título
+              </Button>
+              <Button type="button" color="bg-slate-800" onClick={() => navigate(`/cardapio?semana=${menu.id}`)}>
+                <FaPrint /> Imprimir
               </Button>
               <Button type="button" color="bg-red-500" onClick={handleDelete} disabled={deleteMenu.isPending}>
                 Excluir semana

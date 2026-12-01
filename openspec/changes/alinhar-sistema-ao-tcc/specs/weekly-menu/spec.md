@@ -56,3 +56,21 @@ O sistema SHALL permitir alterar o título e excluir um cardápio semanal. Exclu
 #### Scenario: Excluir cardápio
 - **WHEN** o usuário exclui um cardápio com refeições associadas
 - **THEN** o cardápio some e as refeições continuam cadastradas
+
+### Requirement: Impressão do cardápio semanal
+A tela de impressão de cardápio SHALL permitir escolher como origem uma refeição ou um cardápio semanal. Na origem semanal, MUST exibir e imprimir os dias com suas refeições (turno e alimentos), usando os mesmos estilos visuais e textos personalizáveis da impressão por refeição.
+
+#### Scenario: Imprimir a semana
+- **GIVEN** um cardápio semanal com refeições na segunda e na terça
+- **WHEN** o usuário escolhe a origem "Cardápio semanal", seleciona essa semana e imprime
+- **THEN** a prévia e a impressão mostram segunda e terça com o turno e os alimentos de cada refeição
+
+#### Scenario: Abrir a impressão a partir do cardápio semanal
+- **WHEN** o usuário clica em "Imprimir" na tela do cardápio semanal
+- **THEN** a tela de impressão abre com a origem semanal e a semana já selecionadas
+
+#### Scenario: Semana sem refeições
+- **GIVEN** um cardápio semanal sem refeições associadas
+- **WHEN** o usuário o seleciona na tela de impressão
+- **THEN** a prévia informa que não há refeições e o botão de imprimir fica desabilitado
+

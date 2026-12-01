@@ -10,6 +10,9 @@ import { Input } from "../components/input/input";
 import { Select } from "../components/select/select";
 import { FaPrint, FaEye } from "react-icons/fa";
 import { PiBookOpen } from "react-icons/pi";
+import { Link, useSearchParams } from "react-router-dom";
+import { useFetchWeeklyMenus, useWeeklyMenu } from "../hooks/useWeeklyMenus";
+import { displayIsoDate } from "../helpers/week";
 
 interface MenuItemType {
   id: string;
@@ -27,10 +30,18 @@ interface MenuItemType {
   displayName: string;
 }
 
+type MenuSource = "meal" | "week";
+
 export function Cardapio() {
+  // `?semana=<id>` abre a impressão já com o cardápio semanal selecionado.
+  const [searchParams] = useSearchParams();
+  const initialWeekId = searchParams.get("semana") ?? "";
+  const [source, setSource] = useState<MenuSource>(initialWeekId ? "week" : "meal");
+  const [selectedWeekId, setSelectedWeekId] = useState<string>(initialWeekId);
   const [selectedMealId, setSelectedMealId] = useState<string>("");
-  const [menuTitle, setMenuTitle] = useState<string>("CARDÁPIO DO DIA");
-  const [menuSubtitle, setMenuSubtitle] = useState<string>("");
+  const [menuTitle, setMenuTitle] = useState<string>(initialWeekId ? "CARDÁPIO DA SEMANA" : "CARDÁPIO DO DIA");
+  // null = subtítulo automático (período da semana selecionada).
+  const [menuSubtitle, setMenuSubtitle] = useState<string | null>(initialWeekId ? null : "");
   const [menuFootnote, setMenuFootnote] = useState<string>(
     "Aproveite a sua refeição! Sujeito a alterações sem aviso prévio."
   );
@@ -48,6 +59,17 @@ export function Cardapio() {
   const { data: categories, isError: categoriesError } = useFetchCategories();
   const { data: foods, isError: foodsError } = useFetchFoods();
   const { data: mealDetails, isLoading: isLoadingDetails, isError: detailsError } = useGetItemMealById(selectedMealId);
+  const { data: weeklyMenus, isError: weeklyMenusError } = useFetchWeeklyMenus();
+  const { data: weekMenu, isLoading: isLoadingWeek, isError: weekError } = useWeeklyMenu(source === "week" ? selectedWeekId : "");
+
+  const weekDays = weekMenu?.days.filter((day) => day.entries.length > 0) ?? [];
+  const autoWeekSubtitle = weekMenu
+    ? `${displayIsoDate(weekMenu.weekStart)} a ${displayIsoDate(weekMenu.weekEnd)}${weekMenu.title ? ` • ${weekMenu.title}` : ""}`
+    : "";
+  const effectiveSubtitle = menuSubtitle ?? autoWeekSubtitle;
+  const hasSelection = source === "meal" ? !!selectedMealId : !!selectedWeekId;
+  const isLoadingSelection = source === "meal" ? isLoadingDetails : isLoadingWeek;
+  const canPrint = source === "meal" ? !!mealDetails?.mealItems?.length : weekDays.length > 0;
 
   // Map of category ID -> Name
   const categoriesMap = React.useMemo(() => {
@@ -122,9 +144,92 @@ export function Cardapio() {
     }
   };
 
+  const handleSourceChange = (next: MenuSource) => {
+    setSource(next);
+    if (next === "week") {
+      setMenuTitle("CARDÁPIO DA SEMANA");
+      setMenuSubtitle(null);
+    } else {
+      setSelectedMealId("");
+      setMenuTitle("CARDÁPIO DO DIA");
+      setMenuSubtitle("");
+    }
+  };
+
+  const handleWeekChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setSelectedWeekId(e.target.value);
+    setMenuTitle("CARDÁPIO DA SEMANA");
+    setMenuSubtitle(null);
+  };
+
   const handlePrint = () => {
-    if (!selectedMealId) return;
+    if (!canPrint) return;
     window.print();
+  };
+
+  const weekOptions = [
+    { label: "Selecione uma semana...", value: "" },
+    ...(weeklyMenus?.map((w) => ({
+      label: `${displayIsoDate(w.weekStart)} a ${displayIsoDate(w.weekEnd)}${w.title ? ` — ${w.title}` : ""}`,
+      value: w.id,
+    })) ?? []),
+  ];
+
+  const dayHeadingClass =
+    layoutTheme === "chalkboard"
+      ? "text-sm text-amber-300 border-b border-stone-700 pb-1 uppercase tracking-wide font-sans font-bold"
+      : layoutTheme === "rustic"
+      ? "text-sm text-amber-900 border-b border-amber-800/20 pb-0.5 font-sans uppercase tracking-wider font-extrabold"
+      : layoutTheme === "modern"
+      ? "text-xs text-slate-700 font-bold bg-slate-100 px-3 py-1 rounded-md tracking-wide font-sans uppercase"
+      : "text-center text-xs tracking-[0.15em] text-stone-800 font-extrabold uppercase border-b border-stone-300 pb-1 font-sans";
+  const turnClass =
+    layoutTheme === "chalkboard"
+      ? "text-stone-300"
+      : layoutTheme === "modern"
+      ? "text-orange-600"
+      : layoutTheme === "rustic"
+      ? "text-amber-800"
+      : "text-stone-500";
+
+  const renderWeekBody = () => {
+    if (weekDays.length === 0) {
+      return (
+        <div className="text-center py-12 text-sm text-stone-400 italic">
+          Esta semana não tem refeições associadas.
+        </div>
+      );
+    }
+    return weekDays.map((day) => (
+      <div key={day.weekday} className="space-y-1.5" data-testid={`print-day-${day.weekday}`}>
+        <h2 className={dayHeadingClass}>
+          {day.name} · {displayIsoDate(day.date).slice(0, 5)}
+        </h2>
+        <ul className={`space-y-1 ${layoutTheme === "minimalist" ? "text-center" : ""}`}>
+          {day.entries.map((entry) => {
+            const items = entry.meal?.mealItems ?? [];
+            const foods = showCategories
+              ? Object.entries(
+                  items.reduce<Record<string, string[]>>((groups, item) => {
+                    const category = (item.foodId && categoriesMap.get(foodsMap.get(item.foodId) ?? "")) || "Geral";
+                    (groups[category] ??= []).push(item.food?.name ?? "Alimento");
+                    return groups;
+                  }, {}),
+                ).map(([category, names]) => `${category}: ${names.join(", ")}`).join(" · ")
+              : items.map((item) => item.food?.name ?? "Alimento").join(", ");
+            return (
+              <li key={entry.id} className="text-sm leading-snug">
+                <span className={`font-bold font-sans text-xs uppercase tracking-wide ${turnClass}`}>
+                  {turnLabel(entry.meal?.turn)}
+                </span>
+                {layoutTheme === "minimalist" ? <br /> : " — "}
+                <span>{foods || "Sem alimentos cadastrados"}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    ));
   };
 
   const mealOptions = [
@@ -181,7 +286,7 @@ export function Cardapio() {
             <div className="text-amber-800/40 text-xs mb-3">~ ❁ ~</div>
           )}
 
-          {menuSubtitle && (
+          {effectiveSubtitle && (
             <p
               className={`${
                 layoutTheme === "chalkboard"
@@ -193,14 +298,14 @@ export function Cardapio() {
                   : "text-xs tracking-[0.2em] text-stone-600 uppercase font-sans font-light"
               }`}
             >
-              {menuSubtitle}
+              {effectiveSubtitle}
             </p>
           )}
         </div>
 
         {/* Cardápio Body (Menu list) */}
-        <div className="flex-1 my-6 space-y-5">
-          {Object.keys(groupedItems).length === 0 ? (
+        <div className={`flex-1 my-6 ${source === "week" ? "space-y-3" : "space-y-5"}`}>
+          {source === "week" ? renderWeekBody() : Object.keys(groupedItems).length === 0 ? (
             <div className="text-center py-12 text-sm text-stone-400 italic">
               Nenhum prato ativo selecionado.
             </div>
@@ -296,7 +401,7 @@ export function Cardapio() {
     );
   };
 
-  if (mealsError || categoriesError || foodsError || detailsError) return <div className="flex flex-col px-4 sm:px-12 lg:px-24 pt-10 sm:pt-14">Não foi possível carregar o cardápio.</div>;
+  if (mealsError || categoriesError || foodsError || detailsError || weeklyMenusError || weekError) return <div className="flex flex-col px-4 sm:px-12 lg:px-24 pt-10 sm:pt-14">Não foi possível carregar o cardápio.</div>;
   return (
     <div className="flex flex-col px-4 sm:px-12 lg:px-24 pt-10 sm:pt-14">
       {/* Optimized CSS Injection for perfect printing */}
@@ -383,7 +488,7 @@ export function Cardapio() {
       />
 
       {/* Printable Card Area - hidden by default, visible only during print */}
-      {selectedMealId && !isLoadingDetails && (
+      {hasSelection && !isLoadingSelection && (
         <div
           id="print-menu-area"
           className={`hidden print:flex theme-${layoutTheme}`}
@@ -394,7 +499,10 @@ export function Cardapio() {
 
       {/* Screen UI Wrapper - completely hidden during print */}
       <div className="flex flex-col no-print">
-        <h2 className="text-2xl font-bold mb-4">Criar Cardápio</h2>
+        <h2 className="text-2xl font-bold mb-1">Imprimir cardápio</h2>
+        <p className="text-sm text-slate-600 mb-4">
+          Imprima o cardápio de uma refeição ou de uma semana montada em "Cardápio semanal".
+        </p>
 
         {isLoadingMeals ? (
           <div className="flex items-center justify-center p-12 bg-white/50 rounded-xl shadow-md">
@@ -408,15 +516,38 @@ export function Cardapio() {
                 <PiBookOpen className="w-5 h-5 text-amber-700" /> Configurar Cardápio
               </h3>
 
-              {/* Meal Selector */}
+              {/* Source + selector */}
               <Select
-                label="1. Selecione a Refeição base"
-                options={mealOptions}
-                value={selectedMealId}
-                onChange={handleMealChange}
+                label="1. O que deseja imprimir?"
+                options={[
+                  { value: "meal", label: "Cardápio de uma refeição" },
+                  { value: "week", label: "Cardápio semanal" },
+                ]}
+                value={source}
+                onChange={(e) => handleSourceChange(e.target.value as MenuSource)}
               />
+              {source === "meal" ? (
+                <Select
+                  label="Refeição base"
+                  options={mealOptions}
+                  value={selectedMealId}
+                  onChange={handleMealChange}
+                />
+              ) : weeklyMenus && weeklyMenus.length === 0 ? (
+                <p className="text-sm text-slate-600">
+                  Nenhum cardápio semanal cadastrado.{" "}
+                  <Link to="/cardapio-semanal" className="text-orange-700 hover:underline">Montar cardápio semanal</Link>
+                </p>
+              ) : (
+                <Select
+                  label="Semana"
+                  options={weekOptions}
+                  value={selectedWeekId}
+                  onChange={handleWeekChange}
+                />
+              )}
 
-              {selectedMealId && (
+              {hasSelection && (
                 <>
                   {/* Theme Selector */}
                   <Select
@@ -442,7 +573,7 @@ export function Cardapio() {
                     <Input
                       label="Subtítulo / Informações"
                       type="text"
-                      value={menuSubtitle}
+                      value={effectiveSubtitle}
                       onChange={(e) => setMenuSubtitle(e.target.value)}
                     />
                     <Input
@@ -465,7 +596,7 @@ export function Cardapio() {
                       />
                       Agrupar por categoria de alimento
                     </label>
-                    <label className="flex items-center gap-3 cursor-pointer text-sm text-slate-600">
+                    {source === "meal" && <label className="flex items-center gap-3 cursor-pointer text-sm text-slate-600">
                       <input
                         type="checkbox"
                         className="w-4 h-4 rounded text-orange-500 focus:ring-orange-400"
@@ -473,11 +604,11 @@ export function Cardapio() {
                         onChange={(e) => setShowQuantities(e.target.checked)}
                       />
                       Mostrar quantidades servidas (g)
-                    </label>
+                    </label>}
                   </div>
 
                   {/* Custom Food Names & Inclusion */}
-                  <div className="flex flex-col gap-3 border-t border-black/5 pt-4">
+                  {source === "meal" && <div className="flex flex-col gap-3 border-t border-black/5 pt-4">
                     <h4 className="text-sm font-semibold text-slate-700">5. Pratos no Cardápio</h4>
                     {isLoadingDetails ? (
                       <div className="text-center py-4 text-xs text-slate-400">Carregando itens...</div>
@@ -535,12 +666,12 @@ export function Cardapio() {
                         ))}
                       </div>
                     )}
-                  </div>
+                  </div>}
 
                   {/* Print Button */}
                   <Button
                     onClick={handlePrint}
-                    disabled={!mealDetails?.mealItems || mealDetails.mealItems.length === 0}
+                    disabled={!canPrint}
                     className="w-full flex items-center justify-center gap-2 mt-2 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-lg p-2 h-10 cursor-pointer"
                   >
                     <FaPrint /> Imprimir Cardápio (PDF)
@@ -560,14 +691,14 @@ export function Cardapio() {
 
               {/* Dark wood/slate table backdrop canvas */}
               <div className="w-full flex-1 bg-zinc-800 rounded-xl p-8 flex justify-center items-center shadow-inner relative overflow-hidden border border-zinc-700 min-h-[500px]">
-                {!selectedMealId ? (
+                {!hasSelection ? (
                   <div className="flex flex-col items-center gap-3 p-12 text-center max-w-sm">
                     <PiBookOpen className="text-5xl text-zinc-600 animate-pulse" />
                     <p className="text-zinc-400 font-medium text-sm">
-                      Selecione uma refeição no menu de configurações para pré-visualizar o cardápio.
+                      Selecione uma refeição ou uma semana nas configurações para pré-visualizar o cardápio.
                     </p>
                   </div>
-                ) : isLoadingDetails ? (
+                ) : isLoadingSelection ? (
                   <div className="flex flex-col items-center gap-3 p-12">
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
                     <p className="text-zinc-400 text-xs font-medium">Carregando itens...</p>

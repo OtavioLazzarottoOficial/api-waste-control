@@ -22,7 +22,7 @@ function NavBar({ onClose }: NavBarProps) {
     { href: "/food", label: "Alimentos", icon: PiBowlFoodBold },
     { href: "/meals", label: "Refeições", icon: PiKnife },
     { href: "/cardapio-semanal", label: "Cardápio semanal", icon: MdCalendarMonth },
-    { href: "/cardapio", label: "Cardápio", icon: PiBookOpen },
+    { href: "/cardapio", label: "Imprimir cardápio", icon: PiBookOpen },
     { href: "/waste", label: "Desperdício", icon: RiDeleteBinLine },
     ...(user?.roles === "ADMIN" ? [{ href: "/usuarios", label: "Usuários", icon: FiUsers }] : []),
   ];

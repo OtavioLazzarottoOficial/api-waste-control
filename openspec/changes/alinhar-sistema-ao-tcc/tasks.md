@@ -40,6 +40,12 @@
 - [x] 6.1 Rodar `npm test` no backend e no frontend e `npm run build` em ambos; verificar que tudo passa
 - [x] 6.2 Commitar e enviar para `main` no GitHub, disparando os deploys da Vercel e do Railway; verificar que o push foi aceito
 
+## 7. Impressão integrada do cardápio semanal
+
+- [x] 7.1 Na tela de impressão, adicionar a origem "Refeição" ou "Cardápio semanal", com prévia e impressão dos dias, turnos e alimentos da semana nos mesmos estilos; verificar com Playwright que a semana criada aparece na prévia
+- [x] 7.2 Adicionar o botão "Imprimir" no cardápio semanal (abre a impressão com a semana selecionada via `?semana=<id>`) e renomear o menu para "Cardápio semanal" e "Imprimir cardápio"; verificar com `npm run build` e com o teste Playwright
+- [x] 7.3 Rodar os testes, o build e enviar para a `main`; verificar que o deploy da Vercel concluiu
+
 ## Workflow follow-up
 
 - Aplicar as migrações no banco do Railway (`npx prisma migrate deploy` com a `DATABASE_URL` de produção) e criar o usuário com `npm run user:create`, se necessário.
